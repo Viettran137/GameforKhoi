@@ -1772,6 +1772,7 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
   var BEAT = CFG.beat || 0.38;
   var ctx = null, master = null, musicGain = null, duckGain = null, sfxGain = null;
   var musicSrc = null, musicBuf = null, musicPlaying = false, renderP = null;
+  var musicT0 = 0, musicOff = 0, wdog = 0;   // nhớ đang phát tới đâu, để nối lại đúng chỗ
   var SFXBUF = {};
 
   var N = {
@@ -1792,13 +1793,19 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+      /* 'auto' chứ KHÔNG phải 'playback'. Trên iPhone/iPad, 'playback' khoá
+         đường tiếng lại không cho trộn với nguồn khác — mà giọng đọc cũng là
+         một nguồn, nên cứ mỗi câu khen là nhạc nền bị cắt và không sống lại.
+         Đổi lại nếu gạt nút im lặng mà muốn game vẫn kêu thì sửa về 'playback',
+         phần canh chừng bên dưới vẫn cứu được nhạc. */
+      try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
       master = ctx.createDynamicsCompressor();       // không bao giờ vỡ tiếng
       master.threshold.value = -16; master.knee.value = 12; master.ratio.value = 3;
       master.attack.value = 0.01; master.release.value = 0.25;
       master.connect(ctx.destination);
       musicGain = mkGain(0); duckGain = mkGain(1); sfxGain = mkGain(S.sfxVol);
       musicGain.connect(duckGain); duckGain.connect(master); sfxGain.connect(master);
+      try { ctx.onstatechange = function () { keepAlive(); }; } catch (e) { }
       prerender();
     } catch (e) { ctx = null; }
     return ctx;
@@ -1905,31 +1912,66 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
     })();
     return renderP;
   }
-  function playBuf() {
+  function playBuf(off) {
     var s = ctx.createBufferSource(); s.buffer = musicBuf; s.loop = true; s.connect(musicGain);
+    musicOff = off || 0; musicT0 = ctx.currentTime;
     musicGain.gain.setValueAtTime(0, ctx.currentTime);
     glide(musicGain.gain, S.musicVol * 0.32, 1.2);     // vào rất êm, không giật mình
-    s.start(); musicSrc = s;
+    s.onended = function () {            // bị máy cắt ngang chứ không phải mình tắt
+      if (musicSrc !== s) return;        // mình tự tắt thì stopMusic đã xoá musicSrc rồi
+      musicSrc = null;
+      if (musicPlaying) setTimeout(keepAlive, 120);
+    };
+    s.start(0, musicOff % musicBuf.duration);
+    musicSrc = s;
+  }
+  function musicPos() {
+    if (!musicBuf || !ctx) return 0;
+    return (musicOff + (ctx.currentTime - musicT0)) % musicBuf.duration;
+  }
+
+  /* ── Giữ nhạc nền sống ─────────────────────────────────────────────
+     Máy có thể cắt đường tiếng bất cứ lúc nào: giọng đọc cất tiếng, có
+     cuộc gọi, gọi Siri, chuyển sang app khác, rút tai nghe. Safari gọi
+     trạng thái đó là 'interrupted' và KHÔNG bao giờ tự chạy lại.
+     Hàm này canh chừng: treo thì bật lại, đoạn nhạc chết thì nối lại
+     ĐÚNG CHỖ đang dở — không quay về đầu bài, nghe đỡ giật. */
+  function keepAlive() {
+    if (!ctx) return;
+    if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) { } }
+    if (musicPlaying && !musicSrc && musicBuf && ctx.state === 'running') playBuf(musicPos());
+  }
+  function watchAudio(on) {
+    clearInterval(wdog); wdog = 0;
+    if (on) wdog = setInterval(keepAlive, 1500);   // iOS có khi chỉ chịu resume sau một cú chạm
   }
   function startMusic() {
     if (!S.musicOn || musicPlaying || !ensureCtx()) return;
     try { ctx.resume(); } catch (e) { }
     musicPlaying = true;
-    if (musicBuf && !musicSrc) playBuf();
+    watchAudio(true);
+    if (musicBuf && !musicSrc) playBuf(0);
   }
   function stopMusic() {
     musicPlaying = false;
+    watchAudio(false);
     if (!musicSrc) return;
     var s = musicSrc; musicSrc = null;
     glide(musicGain.gain, 0, 0.3);
     setTimeout(function () { try { s.stop(); } catch (e) { } }, 1600);
   }
-  function duck(ms) {
-    if (!duckGain) return;
-    glide(duckGain.gain, 0.3, 0.08);
-    clearTimeout(duck._t);
-    duck._t = setTimeout(function () { glide(duckGain.gain, 1, 0.5); }, ms || 1400);
+  /* Tiếng khen và giọng đọc có thể chồng lên nhau. Đếm xem đang có mấy
+     lý do phải hạ nhạc, hết sạch mới nâng lên — và mỗi lần hạ đều kèm
+     hẹn giờ tự nhả, để không bao giờ kẹt ở mức thấp rồi tưởng là tắt. */
+  var ducks = 0;
+  function duckApply() { if (duckGain) glide(duckGain.gain, ducks ? 0.3 : 1, ducks ? 0.08 : 0.5); }
+  function duckHold(maxMs) {
+    ducks++; duckApply();
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; ducks = Math.max(0, ducks - 1); duckApply(); } }, maxMs || 8000);
+    return function () { if (done) return; done = true; clearTimeout(t); ducks = Math.max(0, ducks - 1); duckApply(); };
   }
+  function duck(ms) { var rel = duckHold((ms || 1400) + 4000); setTimeout(rel, ms || 1400); }
   function sfx(kind, i) {
     if (!S.sfxOn || !ensureCtx()) return;
     var key = kind === 'block' ? 'block' + ((i || 0) % PENTA.length) : kind;
@@ -1960,6 +2002,12 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
       var u = new SpeechSynthesisUtterance(String(text));
       u.voice = viVoice; u.lang = viVoice.lang || 'vi-VN';
       u.rate = S.rate; u.pitch = 1.1; u.volume = Math.max(0.15, S.sfxVol);
+      /* Hạ nhạc đúng bằng thời gian đọc thật, thay vì đoán 1,5 giây như
+         trước — câu dài thì nhạc trồi lên giữa chừng, câu ngắn thì nhạc
+         im lâu quá. Đọc xong mới cứu lại nhạc, vì chính lúc đọc là lúc
+         máy hay cắt đường tiếng nhất. */
+      var rel = duckHold(9000);
+      u.onend = u.onerror = function () { rel(); setTimeout(keepAlive, 150); };
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     } catch (e) { }
@@ -2108,6 +2156,9 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
 
   /* trình duyệt chỉ cho phát tiếng sau khi người dùng chạm — mở ở lần chạm đầu */
   function unlock() { ensureCtx(); if (ctx) { try { ctx.resume(); } catch (e) { } } if (S.musicOn) startMusic(); }
+  /* iOS chỉ chịu resume trong lúc có cú chạm thật, nên bám vào mọi cú chạm */
+  document.addEventListener('pointerdown', function () { if (musicPlaying) keepAlive(); }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) keepAlive(); });
   document.addEventListener('pointerdown', unlock, { once: true });
   document.addEventListener('keydown', unlock, { once: true });
 
@@ -2371,7 +2422,7 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
       playFinish();
     }
   </script>
- <!-- ══ NÚT VỀ TRANG CHÍNH ════════════════════════════════════════════
+  <!-- ══ NÚT VỀ TRANG CHÍNH ════════════════════════════════════════════
        Dán NGUYÊN khối này vào ngay TRƯỚC thẻ  </body>  của từng file game.
        Không phải sửa gì khác trong file. Nút tự tìm thanh tiêu đề và chèn
        vào đúng chỗ, tự mượn màu của game nên đổi nền nào cũng hợp.
@@ -2434,7 +2485,7 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
           var m = document.createElement('div');
           m.id = 'ghMask';
           m.innerHTML = '<div id="ghCard" role="dialog" aria-modal="true" aria-labelledby="ghQ">'
-            + '<b id="ghQ">Khôi muốn ra chọn game khác?</b>'
+            + '<b id="ghQ">Em muốn ra chọn game khác?</b>'
             + '<p>Bài đang làm dở sẽ không lưu lại. Còn sao em đã gom thì vẫn giữ nguyên.</p>'
             + '<div class="r">'
             /* nút to đậm là nút Ở LẠI — hộp này sinh ra để chặn thoát nhầm,
