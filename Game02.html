@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kỹ sư quy trình</title>
-<style>
-/* ═══════════════════════════════════════════════════════════════════
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kỹ sư quy trình</title>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════════
    KỸ SƯ QUY TRÌNH — Game 02
    Bé sắp xếp các bước theo ĐÚNG THỨ TỰ để lắp robot / làm bánh / trồng cây.
 
@@ -20,1090 +21,2068 @@
    • Sắp thứ tự (khó hơn chọn A/B/C) · tới 8 bước một màn · 6 màn tăng dần
    • Kéo-thả được, VÀ có nút ▲▼ cho bé khó điều khiển tay
    ═══════════════════════════════════════════════════════════════════ */
-:root{
-  --bg:#FBF6EE; --card:#FFFFFF; --ink:#2E3D50; --ink2:#5B6B80; --ink3:#8A99AC;
-  --line:#E6DFD3; --accent:#4B7BA8; --accent-soft:#E8F0F7;
-  --ok:#5B9E7E; --ok-soft:#E6F2EC; --hint:#C98A3C; --hint-soft:#FBF0DF;
-  --warn:#CE5540; --warn-soft:#FBEBE8;
-  --radius:18px; --shadow:0 2px 10px rgba(46,61,80,.07);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
-  background:var(--bg); color:var(--ink);
-  font-size:19px; line-height:1.75; letter-spacing:.2px;
-  -webkit-font-smoothing:antialiased; padding:16px;
-  display:flex; flex-direction:column; align-items:center;
-}
-.wrap{width:100%; max-width:1080px; margin:auto}
-button{font-family:inherit; font-size:inherit; cursor:pointer; border:none; background:none; color:inherit}
-button:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
-.hide{display:none !important}
-
-/* ── Thanh trên: vị trí CỐ ĐỊNH ở mọi màn hình ── */
-.topbar{display:flex; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap}
-.topbar h1{font-size:20px; font-weight:800; letter-spacing:.3px; flex:1; min-width:180px}
-.iconbtn{
-  display:flex; align-items:center; gap:8px; background:var(--card); border:2px solid var(--line);
-  border-radius:999px; padding:8px 16px; font-size:15px; font-weight:700; color:var(--ink2); box-shadow:var(--shadow);
-}
-.iconbtn:hover{border-color:var(--accent); color:var(--accent)}
-
-.card{background:var(--card); border:2px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
-
-/* ── Màn hình bắt đầu ── */
-.start{text-align:center; padding:40px 28px}
-.start h2{font-size:34px; font-weight:800; margin:16px 0 10px; letter-spacing:.3px}
-.start p{color:var(--ink2); max-width:560px; margin:0 auto 10px}
-.hero{max-width:230px; margin:0 auto}
-.hero svg{width:100%; height:auto; display:block}
-.bigbtn{
-  background:var(--accent); color:#fff; font-size:24px; font-weight:800;
-  padding:20px 52px; border-radius:999px; margin-top:24px; box-shadow:0 4px 0 #3B6389;
-}
-.bigbtn:hover{background:#3F6B94}
-.bigbtn:active{transform:translateY(2px); box-shadow:0 2px 0 #3B6389}
-.calmnote{
-  display:inline-block; margin-top:20px; background:var(--accent-soft); color:var(--accent);
-  border-radius:14px; padding:12px 20px; font-size:16px; line-height:1.6; font-weight:600;
-}
-.covers{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:26px 0 4px}
-.cover{width:132px; border:2px solid var(--line); border-radius:14px; padding:8px; background:#FDFBF7}
-.cover svg{width:100%; height:auto; display:block}
-.cover b{display:block; font-size:13px; font-weight:700; color:var(--ink2); margin-top:4px; line-height:1.4}
-.cover .lv{font-size:11px; color:var(--ink3); font-weight:700; letter-spacing:.5px}
-.cover.done{border-color:var(--ok); background:var(--ok-soft)}
-
-/* ── Màn chơi ── */
-.taskbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
-.lvtag{background:var(--accent-soft); color:var(--accent); font-size:14px; font-weight:800;
-  border-radius:999px; padding:5px 15px; white-space:nowrap}
-.steptag{background:var(--hint-soft); color:var(--hint); font-size:14px; font-weight:800;
-  border-radius:999px; padding:5px 15px; white-space:nowrap}
-.pics{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px}
-.pic{padding:10px 12px 12px}
-.pic-title{font-size:13px; font-weight:800; color:var(--ink3); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px}
-.pic svg{width:100%; height:auto; max-height:210px; display:block}
-.pic .cap{font-size:14px; color:var(--ink2); min-height:1.75em; margin-top:4px; font-weight:600}
-.mission{background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
-  box-shadow:var(--shadow); padding:16px 20px; margin-bottom:14px; display:flex; gap:14px; align-items:flex-start}
-.mission .who{flex:0 0 62px}
-.mission .who svg{width:62px; height:auto; display:block}
-.mission p{font-size:20px; font-weight:700; line-height:1.6}
-.mission small{display:block; font-size:15px; font-weight:600; color:var(--ink2); margin-top:4px}
-
-/* ── Các thẻ bước ── */
-.steps{display:flex; flex-direction:column; gap:10px; padding:14px; }
-.step{
-  display:flex; align-items:center; gap:12px; background:#FDFBF7;
-  border:2px solid var(--line); border-radius:14px; padding:12px 14px;
-  touch-action:none; user-select:none; -webkit-user-select:none;
-  transition:border-color .15s, background .15s, box-shadow .15s;
-}
-.step:hover{border-color:var(--accent)}
-.step .num{
-  flex:0 0 40px; height:40px; border-radius:12px; background:var(--accent-soft); color:var(--accent);
-  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:19px;
-}
-.step .txt{flex:1; font-size:19px; font-weight:600; line-height:1.5}
-.step .grip{flex:0 0 auto; color:var(--ink3); font-size:22px; cursor:grab; padding:0 4px; letter-spacing:2px}
-.step .arrows{display:flex; flex-direction:column; gap:3px; flex:0 0 auto}
-.step .arrows button{
-  width:38px; height:26px; border:2px solid var(--line); border-radius:8px; background:#fff;
-  color:var(--ink2); font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center;
-}
-.step .arrows button:hover:not(:disabled){border-color:var(--accent); color:var(--accent)}
-.step .arrows button:disabled{opacity:.3; cursor:default}
-.step.dragging{
-  border-color:var(--accent); background:#fff; box-shadow:0 8px 20px rgba(46,61,80,.18);
-  z-index:5; position:relative; cursor:grabbing;
-}
-.step.bad{border-color:var(--warn); background:var(--warn-soft)}
-.step.bad .num{background:#F6D9D3; color:var(--warn)}
-.step.shake{animation:nudge .42s ease-in-out}
-@keyframes nudge{
-  0%,100%{transform:translateX(0)} 18%{transform:translateX(-5px)} 38%{transform:translateX(5px)}
-  58%{transform:translateX(-3px)} 78%{transform:translateX(3px)}
-}
-.step.good{border-color:var(--ok); background:var(--ok-soft)}
-.step.good .num{background:#CFE6DA; color:var(--ok)}
-.step.locked .grip,.step.locked .arrows{opacity:.25; pointer-events:none}
-.step.locked{cursor:default}
-.step.locked:hover{border-color:var(--ok)}
-
-.actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:16px}
-.checkbtn{background:var(--ok); color:#fff; font-size:21px; font-weight:800; padding:15px 42px;
-  border-radius:999px; box-shadow:0 4px 0 #478065}
-.checkbtn:hover{background:#4F8C6F}
-.checkbtn:active{transform:translateY(2px); box-shadow:0 2px 0 #478065}
-.ghostbtn{background:var(--card); border:2px solid var(--line); color:var(--ink2); font-size:16px;
-  font-weight:700; padding:13px 24px; border-radius:999px}
-.ghostbtn:hover{border-color:var(--accent); color:var(--accent)}
-.nextbtn{background:var(--accent); color:#fff; font-size:21px; font-weight:800; padding:15px 42px;
-  border-radius:999px; box-shadow:0 4px 0 #3B6389}
-.nextbtn:hover{background:#3F6B94}
-.nextbtn:active{transform:translateY(2px); box-shadow:0 2px 0 #3B6389}
-
-.feedback{margin-top:14px; border-radius:14px; padding:14px 18px; font-size:18px; font-weight:700; line-height:1.6}
-.feedback.ok{background:var(--ok-soft); color:var(--ok)}
-.feedback.no{background:var(--warn-soft); color:var(--warn)}
-.feedback.tip{background:var(--hint-soft); color:var(--hint)}
-.feedback .sub{display:block; font-size:16px; font-weight:600; margin-top:6px}
-
-/* ── Tiến trình ── */
-.progress{margin-top:14px; padding:14px 18px}
-.progress-top{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
-.progress-label{font-size:16px; font-weight:700; color:var(--ink2); flex:1; min-width:180px}
-.dots{display:flex; gap:8px}
-.dot{width:16px; height:16px; border-radius:50%; border:2px solid var(--line); background:#fff}
-.dot.done{background:var(--ok); border-color:var(--ok)}
-.dot.now{border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
-
-/* ── Kết thúc ── */
-.end{text-align:center; padding:40px 28px}
-.end h2{font-size:32px; font-weight:800; margin:14px 0 10px}
-.endpic{max-width:250px; margin:0 auto}
-.endpic svg{width:100%; height:auto; display:block}
-.endlist{max-width:520px; margin:22px auto 0; text-align:left}
-.endlist div{background:var(--ok-soft); color:var(--ink); border-radius:12px; padding:10px 16px;
-  margin-bottom:8px; font-size:17px; font-weight:600}
-.endrow{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:24px}
-
-@media (max-width:720px){
-  body{font-size:18px; padding:12px}
-  .pics{grid-template-columns:1fr}
-  .pic svg{max-height:190px}
-  .step .txt{font-size:18px}
-  .start h2{font-size:28px}
-  .bigbtn{font-size:21px; padding:17px 38px}
-}
-/* Máy bật "giảm chuyển động" → bỏ hết hiệu ứng, kể cả rung nhẹ */
-@media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
-</style>
-</head>
-<body>
-<div class="wrap">
-
-  <div class="topbar">
-    <h1>🔧 Kỹ sư quy trình</h1>
-    <button class="iconbtn" id="musicBtn" onclick="toggleMusic()" aria-label="Bật hoặc tắt nhạc nền">
-      <span id="musicIcon">🎵</span><span id="musicText">Nhạc: Bật</span>
-    </button>
-    <button class="iconbtn" id="soundBtn" onclick="toggleSound()" aria-label="Bật hoặc tắt tiếng khen và giọng đọc">
-      <span id="soundIcon">🔔</span><span id="soundText">Âm thanh: Bật</span>
-    </button>
-  </div>
-
-  <!-- ══ BẮT ĐẦU ══ -->
-  <div class="card start" id="screenStart">
-    <div class="hero" id="heroStart"></div>
-    <h2>Kỹ sư quy trình</h2>
-    <p>Chào bạn! Mình là Bác Bu-lông.</p>
-    <p>Mình có 6 việc cần làm, nhưng các bước bị lẫn lộn hết rồi.
-       Bạn hãy xếp lại đúng thứ tự giúp mình nhé.</p>
-    <div class="calmnote">
-      🕊️ Không tính giờ. Bạn cứ nghĩ thật kỹ.<br>
-      Xếp chưa đúng cũng không sao, mình sẽ chỉ chỗ cho bạn.
-    </div>
-    <div class="covers" id="coversBox"></div>
-    <button class="bigbtn" onclick="startGame()">▶️ Bắt đầu</button>
-    <div style="margin-top:16px;font-size:15px;color:var(--ink3);font-weight:600" id="startHint"></div>
-  </div>
-
-  <!-- ══ CHƠI ══ -->
-  <div id="screenPlay" class="hide">
-    <div class="taskbar">
-      <span class="lvtag" id="lvTag"></span>
-      <span class="steptag" id="stepTag"></span>
-    </div>
-
-    <div class="pics">
-      <div class="card pic">
-        <div class="pic-title">🎯 Mục tiêu</div>
-        <div id="picGoal"></div>
-        <div class="cap" id="capGoal"></div>
-      </div>
-      <div class="card pic">
-        <div class="pic-title">🔧 Của bạn</div>
-        <div id="picBuild"></div>
-        <div class="cap" id="capBuild"></div>
-      </div>
-    </div>
-
-    <div class="mission">
-      <div class="who" id="heroPlay"></div>
-      <div>
-        <p id="missionText"></p>
-        <small id="missionHow">Kéo thẻ để đổi chỗ, hoặc bấm ▲ ▼ ở bên phải thẻ.</small>
-      </div>
-    </div>
-
-    <div class="card steps" id="stepsBox"></div>
-
-    <div class="actions" id="actionsBox"></div>
-    <div class="feedback hide" id="feedbackBox" role="status" aria-live="polite"></div>
-
-    <div class="card progress">
-      <div class="progress-top">
-        <div class="progress-label" id="progressLabel"></div>
-        <div class="dots" id="dotsBox"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ KẾT THÚC ══ -->
-  <div class="card end hide" id="screenEnd">
-    <div class="endpic" id="endArt"></div>
-    <h2 id="endTitle">Hoàn thành xuất sắc!</h2>
-    <p id="endText" style="color:var(--ink2);max-width:560px;margin:0 auto"></p>
-    <div class="endlist" id="endList"></div>
-    <div class="endrow" id="endButtons"></div>
-  </div>
-
-</div>
-
-<script>
-/* ═══════════════════════════════════════════════════════════════════════
-   1. HÌNH VẼ (SVG nằm ngay trong file — không có file ảnh rời)
-   Mỗi hình là một hàm art(n, total): vẽ ra trạng thái SAU KHI làm xong n bước.
-   Nhờ vậy cùng một hình dùng được cho cả "mục tiêu" (n = total)
-   và cho đoạn lắp ráp từng bước (n = 1, 2, 3…).
-   ═══════════════════════════════════════════════════════════════════════ */
-const sv = inner =>
-  '<svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hình minh hoạ">'
-  + inner + '</svg>';
-
-const K = {
-  ink:'#2E3D50', line:'#DCD2C0', floor:'#EFE7DA', sky:'#E6F0F7',
-  metal:'#C9D6E2', metalD:'#9FB3C6', body:'#7FA8C9', bodyD:'#5E86A6',
-  red:'#CE5540', grn:'#5B9E7E', yel:'#E4B84D', lit:'#F2C14E',
-  soil:'#A9743F', soilD:'#8B5D31', grass:'#5B9E7E', grassD:'#478065',
-  wood:'#C89B6A', dough:'#F0E0BE', doughD:'#DCC79A', cream:'#FFF6E4',
-  cake:'#D9A566', cakeD:'#B9853F', plate:'#F4EFE6', oven:'#B7C3CE', ovenD:'#8D9AA6',
-};
-
-const floorLine = () =>
-  '<rect x="0" y="196" width="300" height="24" fill="'+K.floor+'"/>'
-  + '<line x1="0" y1="196" x2="300" y2="196" stroke="'+K.line+'" stroke-width="2"/>';
-
-const sparkles = () =>
-  '<g stroke="'+K.lit+'" stroke-width="3" stroke-linecap="round">'
-  + '<line x1="58" y1="58" x2="44" y2="50"/><line x1="56" y1="78" x2="40" y2="78"/><line x1="60" y1="98" x2="45" y2="106"/>'
-  + '<line x1="242" y1="58" x2="256" y2="50"/><line x1="244" y1="78" x2="260" y2="78"/><line x1="240" y1="98" x2="255" y2="106"/>'
-  + '</g>';
-
-/* ── ROBOT — 7 bước ────────────────────────────────────────────────────
-   1 chân · 2 thân · 3 đầu · 4 cánh tay · 5 ăng-ten · 6 bật đèn mắt · 7 khởi động */
-function robotArt(n, total){
-  const done = n >= total;                       // xong màn thì cho robot cười, dù màn chỉ có 3 bước
-  const lit  = n >= 6 || (done && n >= 3);
-  const smile= n >= 7 || (done && n >= 3);
-  let s = floorLine();
-  if(n >= 1)  s += '<rect x="124" y="146" width="18" height="42" rx="6" fill="'+K.metal+'"/>'
-                 + '<rect x="158" y="146" width="18" height="42" rx="6" fill="'+K.metal+'"/>'
-                 + '<rect x="114" y="183" width="32" height="14" rx="5" fill="'+K.ink+'"/>'
-                 + '<rect x="154" y="183" width="32" height="14" rx="5" fill="'+K.ink+'"/>';
-  if(n >= 2)  s += '<rect x="106" y="88" width="88" height="62" rx="16" fill="'+K.body+'"/>'
-                 + '<rect x="121" y="103" width="58" height="30" rx="9" fill="'+K.bodyD+'" opacity=".38"/>'
-                 + '<circle cx="136" cy="118" r="6" fill="'+K.red+'"/>'
-                 + '<circle cx="150" cy="118" r="6" fill="'+K.yel+'"/>'
-                 + '<circle cx="164" cy="118" r="6" fill="'+K.grn+'"/>';
-  if(n >= 3)  s += '<rect x="142" y="78" width="16" height="14" rx="4" fill="'+K.metalD+'"/>'
-                 + '<rect x="120" y="38" width="60" height="44" rx="14" fill="'+K.metal+'"/>';
-  if(n >= 4)  s += '<rect x="80" y="97" width="28" height="14" rx="7" fill="'+K.metal+'"/>'
-                 + '<circle cx="78" cy="104" r="10" fill="'+K.bodyD+'"/>'
-                 + '<rect x="192" y="97" width="28" height="14" rx="7" fill="'+K.metal+'"/>'
-                 + '<circle cx="222" cy="104" r="10" fill="'+K.bodyD+'"/>';
-  if(n >= 5)  s += '<line x1="150" y1="38" x2="150" y2="20" stroke="'+K.metalD+'" stroke-width="4" stroke-linecap="round"/>'
-                 + '<circle cx="150" cy="16" r="6" fill="'+K.red+'"/>';
-  if(n >= 3){                                    // mặt chỉ vẽ khi đã có đầu
-    if(lit) s += '<circle cx="136" cy="57" r="12" fill="'+K.lit+'" opacity=".22"/>'
-               + '<circle cx="164" cy="57" r="12" fill="'+K.lit+'" opacity=".22"/>';
-    s += '<circle cx="136" cy="57" r="7" fill="'+(lit ? K.lit : K.ink)+'"/>'
-       + '<circle cx="164" cy="57" r="7" fill="'+(lit ? K.lit : K.ink)+'"/>';
-    s += smile
-      ? '<path d="M138 70 q12 11 24 0" stroke="'+K.ink+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-      : '<line x1="140" y1="70" x2="160" y2="70" stroke="'+K.ink+'" stroke-width="3.5" stroke-linecap="round"/>';
-  }
-  if(smile && n >= 3) s += sparkles();
-  return sv(s);
-}
-
-/* ── TRỒNG CÂY — 5 bước ───────────────────────────────────────────────
-   1 đào hố · 2 đặt hạt · 3 lấp đất · 4 tưới nước · 5 nảy mầm */
-function treeArt(n, total){
-  const done = n >= total;
-  let s = '<rect x="0" y="0" width="300" height="164" fill="'+K.sky+'"/>'
-        + '<rect x="0" y="164" width="300" height="56" fill="'+K.soil+'"/>'
-        + '<line x1="0" y1="164" x2="300" y2="164" stroke="'+K.soilD+'" stroke-width="2"/>';
-  if(done) s += '<circle cx="248" cy="42" r="20" fill="'+K.lit+'"/>'
-              + '<g stroke="'+K.lit+'" stroke-width="3" stroke-linecap="round">'
-              + '<line x1="248" y1="12" x2="248" y2="4"/><line x1="278" y1="42" x2="288" y2="42"/>'
-              + '<line x1="270" y1="20" x2="277" y2="13"/><line x1="270" y1="64" x2="277" y2="71"/></g>';
-  if(n === 0){                                   // chưa làm gì: đất phẳng, chưa có hố
-    s += '<path d="M112 164 q10 -5 20 0 M156 164 q10 -5 20 0" stroke="'+K.soilD+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
-  } else if(n <= 2){                             // hố còn hở
-    s += '<path d="M120 164 q30 42 60 0 Z" fill="'+K.soilD+'"/>';
-    s += '<path d="M104 158 l14 -10 l6 10 Z" fill="'+K.metalD+'"/>'      // lưỡi xẻng
-       + '<line x1="116" y1="150" x2="94" y2="118" stroke="'+K.wood+'" stroke-width="5" stroke-linecap="round"/>';
-    if(n >= 2) s += '<ellipse cx="150" cy="182" rx="7" ry="5" fill="#8A6A3A"/>'
-                  + '<ellipse cx="148" cy="180" rx="2.4" ry="1.6" fill="#C4A473"/>';
-  } else {                                       // đã lấp đất thành mô
-    s += '<path d="M116 164 q34 -20 68 0 Z" fill="'+K.soilD+'"/>';
-  }
-  if(n === 4)                                    // đúng lúc đang tưới
-    s += '<g transform="translate(214,104)">'
-       + '<rect x="-24" y="-14" width="42" height="30" rx="8" fill="'+K.body+'"/>'
-       + '<rect x="-14" y="-22" width="16" height="9" rx="4" fill="'+K.bodyD+'"/>'
-       + '<path d="M-24 -6 q-22 4 -26 20" stroke="'+K.bodyD+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
-       + '<path d="M18 -8 q14 6 12 20" stroke="'+K.bodyD+'" stroke-width="5" fill="none" stroke-linecap="round"/>'
-       + '</g>'
-       + '<g fill="#7FB3D5"><ellipse cx="184" cy="132" rx="3.5" ry="6"/><ellipse cx="174" cy="146" rx="3.5" ry="6"/>'
-       + '<ellipse cx="192" cy="148" rx="3.5" ry="6"/><ellipse cx="180" cy="160" rx="3.5" ry="6"/></g>';
-  if(n >= 5)                                     // mầm cây
-    s += '<line x1="150" y1="156" x2="150" y2="112" stroke="'+K.grassD+'" stroke-width="5" stroke-linecap="round"/>'
-       + '<path d="M150 128 q-26 -6 -30 -24 q22 -3 30 24 Z" fill="'+K.grass+'"/>'
-       + '<path d="M150 120 q26 -8 32 -26 q-24 -2 -32 26 Z" fill="'+K.grass+'"/>'
-       + '<path d="M150 112 q-4 -14 4 -22 q8 10 -4 22 Z" fill="'+K.grassD+'"/>';
-  return sv(s);
-}
-
-/* ── LÀM BÁNH — 8 bước ────────────────────────────────────────────────
-   1 đổ bột · 2 đập trứng · 3 trộn · 4 rót vào khuôn · 5 vào lò
-   6 lấy bánh ra · 7 phết kem · 8 cắm nến */
-function cakeArt(n, total){
-  const done = n >= total;
-  let s = '<rect x="0" y="0" width="300" height="220" fill="#FDFBF7"/>' + floorLine();
-  if(n <= 3){                                    // giai đoạn trong bát
-    s += '<path d="M96 128 q54 42 108 0 Z" fill="'+K.plate+'"/>'
-       + '<path d="M96 128 q54 42 108 0" fill="none" stroke="'+K.line+'" stroke-width="3"/>'
-       + '<rect x="92" y="122" width="116" height="9" rx="4" fill="'+K.metal+'"/>';
-    if(n === 1 || n === 2) s += '<path d="M112 128 q38 24 76 0 Z" fill="'+K.dough+'"/>'
-                              + '<path d="M124 128 q26 -12 52 0" fill="none" stroke="'+K.doughD+'" stroke-width="3"/>';
-    if(n === 2)                                  // trứng đang rơi vào bát
-      s += '<path d="M138 84 q-14 -4 -12 -14 q10 -8 20 -2 Z" fill="'+K.cream+'" stroke="'+K.line+'" stroke-width="2"/>'
-         + '<path d="M162 84 q14 -4 12 -14 q-10 -8 -20 -2 Z" fill="'+K.cream+'" stroke="'+K.line+'" stroke-width="2"/>'
-         + '<ellipse cx="150" cy="102" rx="11" ry="9" fill="'+K.yel+'"/>';
-    if(n >= 3){
-      s += '<path d="M112 128 q38 26 76 0 Z" fill="'+K.doughD+'"/>'
-         + '<ellipse cx="150" cy="128" rx="38" ry="7" fill="'+K.dough+'"/>'
-         + '<line x1="176" y1="112" x2="196" y2="66" stroke="'+K.metalD+'" stroke-width="5" stroke-linecap="round"/>'
-         + '<path d="M170 118 q10 -12 12 -22 M176 120 q8 -14 8 -24" stroke="'+K.metal+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    :root {
+      --bg: #FBF6EE;
+      --card: #FFFFFF;
+      --ink: #2E3D50;
+      --ink2: #5B6B80;
+      --ink3: #8A99AC;
+      --line: #E6DFD3;
+      --accent: #4B7BA8;
+      --accent-soft: #E8F0F7;
+      --ok: #5B9E7E;
+      --ok-soft: #E6F2EC;
+      --hint: #C98A3C;
+      --hint-soft: #FBF0DF;
+      --warn: #CE5540;
+      --warn-soft: #FBEBE8;
+      --radius: 18px;
+      --shadow: 0 2px 10px rgba(46, 61, 80, .07);
     }
-  } else if(n === 4){                            // khuôn đã có bột
-    s += '<rect x="102" y="120" width="96" height="46" rx="8" fill="'+K.metal+'"/>'
-       + '<rect x="108" y="126" width="84" height="30" rx="5" fill="'+K.doughD+'"/>'
-       + '<rect x="94" y="114" width="112" height="10" rx="5" fill="'+K.metalD+'"/>';
-  } else if(n === 5){                            // trong lò, đang nướng
-    s += '<rect x="78" y="82" width="144" height="104" rx="12" fill="'+K.oven+'"/>'
-       + '<rect x="90" y="96" width="120" height="64" rx="8" fill="#5E6B78"/>'
-       + '<rect x="100" y="128" width="100" height="26" rx="5" fill="'+K.cake+'"/>'
-       + '<rect x="96" y="166" width="108" height="10" rx="5" fill="'+K.ovenD+'"/>'
-       + '<circle cx="204" cy="171" r="5" fill="'+K.red+'"/>'
-       + '<g stroke="'+K.lit+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85">'
-       + '<path d="M124 76 q6 -12 0 -22"/><path d="M150 72 q6 -12 0 -22"/><path d="M176 76 q6 -12 0 -22"/></g>';
-  } else {                                       // 6, 7, 8 — bánh đã ra khỏi lò
-    s += '<ellipse cx="150" cy="182" rx="82" ry="12" fill="'+K.plate+'"/>'
-       + '<ellipse cx="150" cy="180" rx="82" ry="10" fill="none" stroke="'+K.line+'" stroke-width="2"/>'
-       + '<rect x="92" y="130" width="116" height="50" rx="8" fill="'+K.cake+'"/>'
-       + '<rect x="92" y="130" width="116" height="12" rx="6" fill="'+K.cakeD+'"/>';
-    if(n >= 7)
-      s += '<path d="M88 132 q16 -18 34 0 q16 -18 34 0 q16 -18 34 0 q10 8 -4 10 h-94 q-14 -2 -4 -10 Z" fill="'+K.cream+'"/>'
-         + '<path d="M88 132 q16 -18 34 0 q16 -18 34 0 q16 -18 34 0" fill="none" stroke="'+K.line+'" stroke-width="2"/>';
-    if(n >= 8)
-      s += '<rect x="146" y="88" width="9" height="30" rx="3" fill="'+K.red+'"/>'
-         + '<rect x="145" y="88" width="11" height="7" rx="3" fill="'+K.cream+'"/>'
-         + '<path d="M150 86 q-7 -8 0 -16 q7 8 0 16 Z" fill="'+K.lit+'"/>'
-         + '<circle cx="112" cy="122" r="7" fill="'+K.red+'"/><circle cx="188" cy="122" r="7" fill="'+K.red+'"/>';
-    if(done && n >= 8) s += sparkles();
-  }
-  return sv(s);
-}
 
-const ART = { robot:robotArt, tree:treeArt, cake:cakeArt };
-
-/* ── Bác Bu-lông — nhân vật dẫn chuyện, giữ NGUYÊN hình dáng ở mọi màn ── */
-function bolt(mood){
-  const happy = mood === 'happy', think = mood === 'think';
-  let s = '<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
-  s += '<rect x="26" y="12" width="48" height="16" rx="6" fill="'+K.yel+'"/>';          // mũ công nhân
-  s += '<path d="M22 28 q28 -22 56 0 Z" fill="'+K.yel+'"/>';
-  s += '<rect x="18" y="26" width="64" height="7" rx="3.5" fill="#C29A34"/>';
-  s += '<rect x="28" y="33" width="44" height="40" rx="14" fill="'+K.metal+'"/>';       // đầu
-  s += '<circle cx="41" cy="50" r="5" fill="'+K.ink+'"/><circle cx="59" cy="50" r="5" fill="'+K.ink+'"/>';
-  s += happy
-    ? '<path d="M42 61 q8 8 16 0" stroke="'+K.ink+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
-    : '<line x1="43" y1="62" x2="57" y2="62" stroke="'+K.ink+'" stroke-width="3" stroke-linecap="round"/>';
-  s += '<rect x="30" y="73" width="40" height="34" rx="10" fill="'+K.body+'"/>';        // thân
-  s += '<rect x="40" y="80" width="20" height="14" rx="5" fill="'+K.bodyD+'" opacity=".5"/>';
-  if(think) s += '<circle cx="82" cy="30" r="4" fill="'+K.accent+'" opacity=".5"/>'
-              + '<circle cx="90" cy="20" r="6" fill="'+K.accent+'" opacity=".35"/>';
-  if(happy) s += '<g stroke="'+K.lit+'" stroke-width="2.6" stroke-linecap="round">'
-              + '<line x1="16" y1="44" x2="8" y2="40"/><line x1="14" y1="56" x2="5" y2="56"/>'
-              + '<line x1="84" y1="44" x2="92" y2="40"/><line x1="86" y1="56" x2="95" y2="56"/></g>';
-  return s + '</svg>';
-}
-const ACC = '#4B7BA8';
-K.accent = ACC;
-
-/* ═══════════════════════════════════════════════════════════════════════
-   2. NỘI DUNG — 6 MÀN, SỐ BƯỚC TĂNG DẦN 3 → 4 → 5 → 6 → 7 → 8
-   `steps` viết theo ĐÚNG THỨ TỰ. Game tự xáo trộn khi hiện ra.
-   Thứ tự các bước phải KHỚP với thứ tự bộ phận trong hàm vẽ ở trên.
-   ═══════════════════════════════════════════════════════════════════════ */
-const LEVELS = [
-  {
-    id:'robot3', theme:'robot', name:'Con robot nhỏ', goalName:'con robot nhỏ',
-    mission:'Hãy giúp tôi lắp ráp con robot này theo đúng thứ tự nhé!',
-    steps:['Lắp chân.', 'Gắn thân vào chân.', 'Nối đầu vào thân.'],
-    tip:'Con robot phải đứng được trước đã. Bộ phận nào chạm xuống đất?'
-  },
-  {
-    id:'robot4', theme:'robot', name:'Con robot có cánh tay', goalName:'con robot',
-    mission:'Hãy giúp tôi lắp ráp con robot này theo đúng thứ tự nhé!',
-    steps:['Lắp chân.', 'Gắn thân vào chân.', 'Nối đầu vào thân.', 'Lắp cánh tay.'],
-    tip:'Phải có thân rồi mới gắn được đầu và cánh tay vào thân.'
-  },
-  {
-    id:'tree5', theme:'tree', name:'Trồng một cái cây', goalName:'cây con',
-    mission:'Hãy giúp tôi trồng cái cây này theo đúng thứ tự nhé!',
-    steps:['Đào một cái hố.', 'Đặt hạt giống xuống hố.', 'Lấp đất lại.',
-           'Tưới nước cho hạt.', 'Hạt nảy mầm thành cây con.'],
-    tip:'Chưa có hố thì chưa đặt hạt xuống được đâu.'
-  },
-  {
-    id:'cake6', theme:'cake', name:'Làm một chiếc bánh', goalName:'chiếc bánh',
-    mission:'Hãy giúp tôi làm chiếc bánh này theo đúng thứ tự nhé!',
-    steps:['Đổ bột vào bát.', 'Đập trứng vào bát.', 'Trộn bột với trứng.',
-           'Rót bột vào khuôn.', 'Cho khuôn vào lò nướng.', 'Lấy bánh ra khỏi lò.'],
-    tip:'Trộn xong mới rót được. Muốn lấy bánh ra thì phải cho vào lò trước.'
-  },
-  {
-    id:'robot7', theme:'robot', name:'Robot biết khởi động', goalName:'con robot hoàn chỉnh',
-    mission:'Hãy giúp tôi lắp con robot này rồi cho nó khởi động nhé!',
-    steps:['Lắp chân.', 'Gắn thân vào chân.', 'Nối đầu vào thân.', 'Lắp cánh tay.',
-           'Gắn ăng-ten lên đầu.', 'Bật đèn ở hai mắt.', 'Bấm nút khởi động.'],
-    tip:'Lắp xong hết các bộ phận thì mới bật đèn và bấm nút khởi động được.'
-  },
-  {
-    id:'cake8', theme:'cake', name:'Bánh sinh nhật', goalName:'chiếc bánh sinh nhật',
-    mission:'Hãy giúp tôi làm chiếc bánh sinh nhật này theo đúng thứ tự nhé!',
-    steps:['Đổ bột vào bát.', 'Đập trứng vào bát.', 'Trộn bột với trứng.',
-           'Rót bột vào khuôn.', 'Cho khuôn vào lò nướng.', 'Lấy bánh ra khỏi lò.',
-           'Phết kem lên bánh.', 'Cắm nến lên bánh.'],
-    tip:'Bánh phải nướng xong và lấy ra khỏi lò thì mới phết kem được.'
-  },
-];
-
-/* ═══════════════════════════════════════════════════════════════════════
-   3. NHẠC VÀ ÂM THANH  (giữ nguyên engine của Game 01)
-   Hai nút tắt RIÊNG BIỆT: 🎵 nhạc nền · 🔔 tiếng khen + giọng đọc.
-   Âm lượng nhỏ, chỉ dùng sóng mềm (sine/triangle), mọi nốt vào êm và tắt dần.
-   Nhạc nền tự nhỏ lại khi có lời khen rồi tự to lại.
-   ═══════════════════════════════════════════════════════════════════════ */
-const MUSIC_VOL = 0.12;      // độ to nhạc nền (0 = tắt, 1 = to nhất)
-const BEAT = 0.28;           // độ dài 1 phách (giây) — nhỏ hơn = nhạc nhanh hơn
-
-let audioCtx = null, musicGain = null, sfxGain = null;
-let sfxOn = true, musicOn = true;
-let musicPlaying = false, musicNextAt = 0, musicTimer = null;
-
-function ensureCtx(){
-  if(audioCtx) return audioCtx;
-  try{
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    musicGain = audioCtx.createGain(); musicGain.gain.value = MUSIC_VOL; musicGain.connect(audioCtx.destination);
-    sfxGain   = audioCtx.createGain(); sfxGain.gain.value = 1;           sfxGain.connect(audioCtx.destination);
-  }catch(e){ audioCtx = null; }
-  return audioCtx;
-}
-
-const N = {
-  D4:293.66, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
-  C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, B5:987.77, C6:1046.50,
-  C3:130.81, D3:146.83, F3:174.61, G3:196.00, A3:220.00,
-};
-
-function note(freq, at, dur, vol, type, dest){
-  if(!audioCtx || !freq) return;
-  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  o.type = type || 'sine';
-  o.frequency.value = freq;
-  g.gain.setValueAtTime(0, at);
-  g.gain.linearRampToValueAtTime(vol, at + 0.025);        // vào êm
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);  // tắt dần, không cắt cụt
-  o.connect(g); g.connect(dest || sfxGain);
-  o.start(at); o.stop(at + dur + 0.04);
-}
-
-/* Nhạc nền: nhịp đi đều như trong xưởng máy, vui và nhẹ (~9 giây/vòng) */
-const MELODY = [
-  ['G4',1],['C5',1],['E5',1],['C5',1],
-  ['D5',1],['G5',1],['E5',2],
-  ['F5',1],['E5',1],['D5',1],['C5',1],
-  ['D5',1],['E5',1],['C5',2],
-  ['E5',1],['G5',1],['A5',1],['G5',1],
-  ['F5',1],['E5',1],['D5',2],
-  ['C5',1],['E5',1],['G5',1],['C6',1],
-  ['G5',2],[0,2],
-];
-const BASS = [['C3',4],['G3',4],['F3',4],['C3',4],['A3',4],['F3',4],['G3',4],['C3',4]];
-const LOOP_BEATS = MELODY.reduce((s, p) => s + p[1], 0);
-const LOOP_LEN = LOOP_BEATS * BEAT;
-
-function scheduleLoopAt(t0){
-  let t = t0;
-  MELODY.forEach(function(p){
-    if(p[0]) note(N[p[0]], t, p[1] * BEAT * 0.92, 0.5, 'triangle', musicGain);
-    t += p[1] * BEAT;
-  });
-  t = t0;
-  BASS.forEach(function(p){
-    if(p[0]) note(N[p[0]], t, p[1] * BEAT * 0.85, 0.4, 'sine', musicGain);
-    t += p[1] * BEAT;
-  });
-}
-// Bộ lên lịch nhìn trước — nhạc chạy đều, không giật khi tab bận.
-// ⚠ Đây là setTimeout DUY NHẤT của phần nhạc; game KHÔNG có đồng hồ đếm ngược nào.
-function musicTick(){
-  if(!musicPlaying || !audioCtx) return;
-  const now = audioCtx.currentTime;
-  while(musicNextAt < now + 1.5){
-    scheduleLoopAt(Math.max(musicNextAt, now + 0.05));
-    musicNextAt = Math.max(musicNextAt, now + 0.05) + LOOP_LEN;
-  }
-  musicTimer = setTimeout(musicTick, 500);
-}
-function startMusic(){
-  if(!musicOn || musicPlaying || !ensureCtx()) return;
-  try{ audioCtx.resume(); }catch(e){}
-  musicPlaying = true;
-  musicNextAt = audioCtx.currentTime + 0.1;
-  musicTick();
-}
-function stopMusic(){
-  musicPlaying = false;
-  if(musicTimer){ clearTimeout(musicTimer); musicTimer = null; }
-  if(musicGain && audioCtx){
-    const t = audioCtx.currentTime;                 // tắt dần chứ không cắt phựt
-    musicGain.gain.cancelScheduledValues(t);
-    musicGain.gain.setTargetAtTime(0, t, 0.15);
-    setTimeout(function(){ if(!musicPlaying && musicGain) musicGain.gain.value = MUSIC_VOL; }, 900);
-  }
-}
-function duck(ms){
-  if(!musicGain || !audioCtx || !musicPlaying) return;
-  const t = audioCtx.currentTime;
-  musicGain.gain.cancelScheduledValues(t);
-  musicGain.gain.setTargetAtTime(MUSIC_VOL * 0.22, t, 0.06);
-  musicGain.gain.setTargetAtTime(MUSIC_VOL, t + (ms || 1400) / 1000, 0.25);
-}
-
-/* Giọng đọc: dùng giọng tiếng Việt CÓ SẴN trong máy.
-   Máy không có giọng Việt thì BỎ QUA phần đọc (chữ vẫn hiện đủ trên màn hình)
-   — cố ý vậy, vì đọc tiếng Việt bằng giọng nước ngoài nghe sai, bé càng khó hiểu. */
-let viVoice = null;
-function loadVoices(){
-  try{
-    const vs = window.speechSynthesis.getVoices() || [];
-    viVoice = vs.find(function(v){ return /^vi\b|^vi-/i.test(v.lang || ''); })
-           || vs.find(function(v){ return /vietnam/i.test((v.name || '') + (v.lang || '')); }) || null;
-  }catch(e){ viVoice = null; }
-}
-if(typeof window !== 'undefined' && 'speechSynthesis' in window){
-  loadVoices();
-  try{ window.speechSynthesis.onvoiceschanged = loadVoices; }catch(e){}
-}
-function speak(text){
-  if(!sfxOn || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  if(!viVoice) return;
-  try{
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = viVoice; u.lang = viVoice.lang || 'vi-VN';
-    u.rate = 0.95; u.pitch = 1.12; u.volume = 1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  }catch(e){}
-}
-
-/* ── Các tiếng trong game ── */
-// ĐÚNG RỒI: kèn đi lên + lời khen
-const CHEERS = ['Hoàn thành xuất sắc!', 'Đúng thứ tự rồi! Bạn giỏi quá!', 'Tuyệt vời! Bạn xếp đúng hết rồi!'];
-let cheerIdx = 0;
-function playCorrect(){
-  if(!sfxOn || !ensureCtx()) return;
-  const t = audioCtx.currentTime + 0.02;
-  [['C5',0],['E5',0.09],['G5',0.18],['C6',0.27]].forEach(function(p){ note(N[p[0]], t + p[1], 0.32, 0.17, 'triangle'); });
-  note(N.G5, t + 0.44, 0.45, 0.09, 'sine');
-  duck(1800);
-  speak(CHEERS[cheerIdx++ % CHEERS.length]);
-}
-// CHƯA ĐÚNG: "ố ồ" — hai nốt đi xuống, mềm, KHÔNG phải tiếng còi báo lỗi
-function playWrong(){
-  if(!sfxOn || !ensureCtx()) return;
-  const t = audioCtx.currentTime + 0.02;
-  note(N.A4, t,        0.22, 0.12, 'triangle');
-  note(N.F4, t + 0.20, 0.34, 0.11, 'triangle');
-  duck(1100);
-  speak('Ố ồ. Thử lại nhé.');
-}
-// Mỗi bước lắp xong: một tiếng "tách" mềm, cao dần theo bước
-const STEP_NOTES = ['C5','D5','E5','F5','G5','A5','B5','C6'];
-function playStep(i){
-  if(!sfxOn || !ensureCtx()) return;
-  const t = audioCtx.currentTime + 0.02;
-  note(N[STEP_NOTES[Math.min(i, STEP_NOTES.length - 1)]], t, 0.26, 0.13, 'triangle');
-  note(N.C3, t, 0.18, 0.05, 'sine');
-}
-// XONG CẢ 6 MÀN: kèn dài hơn + lời chúc mừng
-function playFinish(){
-  if(!sfxOn || !ensureCtx()) return;
-  const t = audioCtx.currentTime + 0.02;
-  [['C5',0],['E5',0.10],['G5',0.20],['C6',0.30],['G5',0.44],['C6',0.56]].forEach(function(p){
-    note(N[p[0]], t + p[1], 0.36, 0.16, 'triangle');
-  });
-  note(N.C6, t + 0.72, 0.9, 0.12, 'sine');
-  note(N.E5, t + 0.72, 0.9, 0.07, 'sine');
-  duck(2600);
-  speak('Chúc mừng bạn! Bạn là một kỹ sư quy trình tuyệt vời!');
-}
-
-/* ── Hai nút bật/tắt — hoạt động ĐỘC LẬP, máy nhớ lựa chọn ── */
-function setSoundLabel(){
-  document.getElementById('soundIcon').textContent = sfxOn ? '🔔' : '🔕';
-  document.getElementById('soundText').textContent = 'Âm thanh: ' + (sfxOn ? 'Bật' : 'Tắt');
-  document.getElementById('musicIcon').textContent = musicOn ? '🎵' : '🔇';
-  document.getElementById('musicText').textContent = 'Nhạc: ' + (musicOn ? 'Bật' : 'Tắt');
-}
-function toggleSound(){
-  sfxOn = !sfxOn;
-  try{ localStorage.setItem('kq_sound', sfxOn ? '1' : '0'); }catch(e){}
-  setSoundLabel();
-  if(sfxOn){ ensureCtx(); note(660, (audioCtx ? audioCtx.currentTime : 0) + 0.02, 0.18, 0.09, 'triangle'); }
-  else { try{ window.speechSynthesis.cancel(); }catch(e){} }
-}
-function toggleMusic(){
-  musicOn = !musicOn;
-  try{ localStorage.setItem('kq_music', musicOn ? '1' : '0'); }catch(e){}
-  setSoundLabel();
-  if(musicOn) startMusic(); else stopMusic();
-}
-(function initSound(){
-  try{
-    if(localStorage.getItem('kq_sound') === '0') sfxOn = false;
-    if(localStorage.getItem('kq_music') === '0') musicOn = false;
-  }catch(e){}
-  setSoundLabel();
-})();
-
-/* ═══════════════════════════════════════════════════════════════════════
-   4. TRẠNG THÁI VÀ XÁO TRỘN
-   ═══════════════════════════════════════════════════════════════════════ */
-let lvIdx = 0;          // đang ở màn thứ mấy
-let order = [];         // thứ tự các thẻ đang hiện: order[vị trí] = số thứ tự ĐÚNG của bước
-let locked = false;     // đã xếp đúng → khoá thẻ, không kéo được nữa
-let tries = 0;          // số lần bấm Kiểm tra ở màn này (chỉ để quyết định mức gợi ý)
-let animating = false;  // đang chạy đoạn lắp ráp
-
-const reduceMotion = (function(){
-  try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; }
-})();
-
-function shuffle(a){
-  const r = a.slice();
-  for(let i = r.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i + 1));
-    const t = r[i]; r[i] = r[j]; r[j] = t;
-  }
-  return r;
-}
-/* Xáo trộn nhưng KHÔNG được ra sẵn đáp án, và không được "gần đúng hết"
-   (không quá nửa số thẻ tình cờ nằm đúng chỗ) — để bé thật sự phải suy nghĩ. */
-function shuffleSteps(n){
-  const base = []; for(let i = 0; i < n; i++) base.push(i);
-  const maxAlready = Math.floor(n / 2);
-  for(let attempt = 0; attempt < 200; attempt++){
-    const s = shuffle(base);
-    let same = 0;
-    for(let i = 0; i < n; i++) if(s[i] === i) same++;
-    if(same === 0 || (same > 0 && same <= maxAlready)) return s;
-  }
-  // Bảo hiểm: đẩy vòng 1 bước → chắc chắn không thẻ nào đúng chỗ
-  return base.map(function(_, i){ return (i + 1) % n; });
-}
-
-function saveDone(id){
-  try{
-    const d = JSON.parse(localStorage.getItem('kq_done') || '[]');
-    if(d.indexOf(id) < 0){ d.push(id); localStorage.setItem('kq_done', JSON.stringify(d)); }
-  }catch(e){}
-}
-function doneList(){
-  try{ const d = JSON.parse(localStorage.getItem('kq_done') || '[]'); return Array.isArray(d) ? d : []; }
-  catch(e){ return []; }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   5. MÀN HÌNH
-   ═══════════════════════════════════════════════════════════════════════ */
-function show(id){
-  ['screenStart','screenPlay','screenEnd'].forEach(function(s){
-    document.getElementById(s).classList.toggle('hide', s !== id);
-  });
-  window.scrollTo(0, 0);
-}
-
-function renderStart(){
-  document.getElementById('heroStart').innerHTML = bolt('think');
-  const done = doneList();
-  document.getElementById('coversBox').innerHTML = LEVELS.map(function(L, i){
-    const ok = done.indexOf(L.id) >= 0;
-    return '<div class="cover' + (ok ? ' done' : '') + '">'
-      + ART[L.theme](L.steps.length, L.steps.length)
-      + '<span class="lv">MÀN ' + (i + 1) + ' · ' + L.steps.length + ' BƯỚC</span>'
-      + '<b>' + L.name + (ok ? ' ✓' : '') + '</b></div>';
-  }).join('');
-  const n = done.length;
-  document.getElementById('startHint').textContent = n === 0
-    ? 'Có 6 màn, mỗi màn nhiều bước hơn màn trước: 3 → 4 → 5 → 6 → 7 → 8 bước.'
-    : 'Bạn đã hoàn thành ' + n + '/' + LEVELS.length + ' màn.';
-}
-
-function startGame(){
-  ensureCtx();
-  if(audioCtx){ try{ audioCtx.resume(); }catch(e){} }
-  startMusic();
-  lvIdx = 0;
-  openLevel();
-}
-
-function openLevel(){
-  const L = LEVELS[lvIdx];
-  locked = false; tries = 0; animating = false;
-  order = shuffleSteps(L.steps.length);
-
-  document.getElementById('lvTag').textContent = 'Màn ' + (lvIdx + 1) + '/' + LEVELS.length + ' · ' + L.name;
-  document.getElementById('stepTag').textContent = L.steps.length + ' bước';
-  document.getElementById('heroPlay').innerHTML = bolt('think');
-  document.getElementById('missionText').textContent = L.mission;
-  document.getElementById('missionHow').textContent = 'Kéo thẻ để đổi chỗ, hoặc bấm ▲ ▼ ở bên phải thẻ. Xếp xong thì bấm “Kiểm tra”.';
-
-  document.getElementById('picGoal').innerHTML = ART[L.theme](L.steps.length, L.steps.length);
-  document.getElementById('capGoal').textContent = 'Đây là ' + L.goalName + ' khi làm xong.';
-  setBuild(0);
-
-  renderSteps();
-  renderActions(false);
-  hideFeedback();
-  renderProgress();
-  show('screenPlay');
-}
-
-function setBuild(n){
-  const L = LEVELS[lvIdx];
-  document.getElementById('picBuild').innerHTML = ART[L.theme](n, L.steps.length);
-  document.getElementById('capBuild').textContent = n === 0
-    ? 'Chưa bắt đầu. Bạn xếp thứ tự trước nhé.'
-    : 'Bước ' + n + '/' + L.steps.length + ': ' + L.steps[n - 1];
-}
-
-function renderSteps(){
-  const L = LEVELS[lvIdx];
-  const box = document.getElementById('stepsBox');
-  box.innerHTML = order.map(function(s, pos){
-    return '<div class="step" data-s="' + s + '">'
-      + '<span class="num">' + (pos + 1) + '</span>'
-      + '<span class="txt">' + L.steps[s] + '</span>'
-      + '<span class="grip" aria-hidden="true">⋮⋮</span>'
-      + '<span class="arrows">'
-      +   '<button type="button" aria-label="Chuyển bước này lên trên" title="Lên trên">▲</button>'
-      +   '<button type="button" aria-label="Chuyển bước này xuống dưới" title="Xuống dưới">▼</button>'
-      + '</span></div>';
-  }).join('');
-  wireSteps();
-}
-
-/* Gắn sự kiện cho các thẻ: kéo-thả (chuột + cảm ứng) và hai nút ▲ ▼ */
-function wireSteps(){
-  const box = document.getElementById('stepsBox');
-  const cards = Array.prototype.slice.call(box.querySelectorAll('.step'));
-  cards.forEach(function(card, pos){
-    const btns = card.querySelectorAll('.arrows button');
-    btns[0].disabled = (pos === 0);
-    btns[1].disabled = (pos === cards.length - 1);
-    btns[0].onclick = function(e){ e.stopPropagation(); moveCard(pos, -1); };
-    btns[1].onclick = function(e){ e.stopPropagation(); moveCard(pos, 1); };
-    card.addEventListener('pointerdown', onDragStart);
-  });
-  refreshNums();
-}
-
-function moveCard(pos, dir){
-  if(locked || animating) return;
-  const to = pos + dir;
-  if(to < 0 || to >= order.length) return;
-  const t = order[pos]; order[pos] = order[to]; order[to] = t;
-  clearMarks();
-  renderSteps();
-  // giữ tiêu điểm ở đúng nút vừa bấm → bé bấm liên tiếp được, không phải tìm lại
-  const cards = document.getElementById('stepsBox').querySelectorAll('.step');
-  const btn = cards[to] && cards[to].querySelectorAll('.arrows button')[dir < 0 ? 0 : 1];
-  if(btn && !btn.disabled) btn.focus();
-  if(sfxOn && ensureCtx()) note(N.D5, audioCtx.currentTime + 0.01, 0.11, 0.06, 'sine');
-}
-
-function refreshNums(){
-  const cards = document.getElementById('stepsBox').querySelectorAll('.step');
-  for(let i = 0; i < cards.length; i++) cards[i].querySelector('.num').textContent = (i + 1);
-}
-
-/* ── Kéo-thả bằng Pointer Events: chạy được trên cả chuột, cảm ứng và bút ──
-   Cách làm: thẻ đang kéo được "nhấc" lên bằng transform theo ngón tay; khi tâm
-   thẻ vượt qua tâm thẻ bên cạnh thì đổi chỗ ngay trong danh sách, rồi chỉnh lại
-   mốc tính để thẻ vẫn nằm đúng dưới ngón tay (không bị nhảy giật). */
-let drag = null;
-
-function layoutTop(el){                 // vị trí thật của thẻ, bỏ qua transform
-  const keep = el.style.transform;
-  el.style.transform = 'none';
-  const y = el.getBoundingClientRect().top;
-  el.style.transform = keep;
-  return y;
-}
-
-function onDragStart(e){
-  if(locked || animating || drag) return;
-  if(e.target.closest('.arrows')) return;                 // bấm ▲▼ thì không kéo
-  if(e.pointerType === 'mouse' && e.button !== 0) return; // chỉ chuột trái
-  const card = e.currentTarget;
-  drag = { card:card, startY:e.clientY, id:e.pointerId, moved:false };
-  card.classList.add('dragging');
-  try{ card.setPointerCapture(e.pointerId); }catch(err){}
-  card.addEventListener('pointermove', onDragMove);
-  card.addEventListener('pointerup', onDragEnd);
-  card.addEventListener('pointercancel', onDragEnd);
-  clearMarks();
-}
-
-function onDragMove(e){
-  if(!drag || e.pointerId !== drag.id) return;
-  e.preventDefault();
-  const card = drag.card;
-  const box = document.getElementById('stepsBox');
-  let dy = e.clientY - drag.startY;
-  if(Math.abs(dy) > 3) drag.moved = true;
-  card.style.transform = 'translateY(' + dy + 'px)';
-
-  const baseTop = layoutTop(card);
-  const h = card.getBoundingClientRect().height;
-  const myMid = baseTop + dy + h / 2;
-  const sibs = Array.prototype.slice.call(box.querySelectorAll('.step')).filter(function(c){ return c !== card; });
-  for(let i = 0; i < sibs.length; i++){
-    const o = sibs[i];
-    const r = o.getBoundingClientRect();
-    // Ngưỡng đổi chỗ đặt ở 35% chiều cao thẻ bên cạnh, KHÔNG phải ở giữa thẻ:
-    // bé chỉ cần kéo hơn một phần ba thẻ là đổi được chỗ, thay vì phải kéo trọn
-    // một chiều cao thẻ. Nhẹ tay hơn hẳn cho bé khó điều khiển vận động.
-    const cardIsBefore = !!(card.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const line = cardIsBefore ? (r.top + r.height * 0.35) : (r.bottom - r.height * 0.35);
-    let swapped = false;
-    if(cardIsBefore && myMid > line){ box.insertBefore(o, card); swapped = true; }
-    else if(!cardIsBefore && myMid < line){ box.insertBefore(card, o); swapped = true; }
-    if(swapped){
-      const nb = layoutTop(card);
-      drag.startY += (nb - baseTop);                       // giữ thẻ nằm đúng dưới ngón tay
-      card.style.transform = 'translateY(' + (e.clientY - drag.startY) + 'px)';
-      refreshNums();
-      if(sfxOn && ensureCtx()) note(N.G4, audioCtx.currentTime + 0.01, 0.09, 0.05, 'sine');
-      break;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
     }
-  }
-}
 
-function onDragEnd(e){
-  if(!drag) return;
-  const card = drag.card;
-  card.removeEventListener('pointermove', onDragMove);
-  card.removeEventListener('pointerup', onDragEnd);
-  card.removeEventListener('pointercancel', onDragEnd);
-  try{ card.releasePointerCapture(drag.id); }catch(err){}
-  card.style.transform = '';
-  card.classList.remove('dragging');
-  drag = null;
-  // đọc lại thứ tự từ giao diện về dữ liệu
-  const cards = document.getElementById('stepsBox').querySelectorAll('.step');
-  order = Array.prototype.map.call(cards, function(c){ return parseInt(c.getAttribute('data-s'), 10); });
-  renderSteps();
-}
+    html,
+    body {
+      height: 100%
+    }
 
-function renderActions(solved){
-  const box = document.getElementById('actionsBox');
-  if(solved){
-    const last = (lvIdx >= LEVELS.length - 1);
-    box.innerHTML = '<button class="nextbtn" id="goNext">'
-      + (last ? '🎉 Xem kết quả' : 'Màn tiếp theo →') + '</button>';
-    document.getElementById('goNext').onclick = nextLevel;
-  } else {
-    box.innerHTML = '<button class="checkbtn" id="doCheck">✓ Kiểm tra</button>'
-      + '<button class="ghostbtn" id="doReshuffle">🔄 Xếp lại từ đầu</button>';
-    document.getElementById('doCheck').onclick = check;
-    document.getElementById('doReshuffle').onclick = reshuffle;
-  }
-}
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 19px;
+      line-height: 1.75;
+      letter-spacing: .2px;
+      -webkit-font-smoothing: antialiased;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
-function reshuffle(){
-  if(locked || animating) return;
-  order = shuffleSteps(LEVELS[lvIdx].steps.length);
-  clearMarks();
-  renderSteps();
-  hideFeedback();
-  setBuild(0);
-  if(sfxOn && ensureCtx()) note(N.C5, audioCtx.currentTime + 0.01, 0.14, 0.07, 'sine');
-}
+    .wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: auto
+    }
 
-function clearMarks(){
-  const cards = document.getElementById('stepsBox').querySelectorAll('.step');
-  for(let i = 0; i < cards.length; i++) cards[i].classList.remove('bad', 'shake', 'good');
-}
-function hideFeedback(){
-  const f = document.getElementById('feedbackBox');
-  f.className = 'feedback hide';
-  f.innerHTML = '';
-}
-function setFeedback(kind, main, sub){
-  const f = document.getElementById('feedbackBox');
-  f.className = 'feedback ' + kind;
-  f.innerHTML = main + (sub ? '<span class="sub">' + sub + '</span>' : '');
-}
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit
+    }
 
-/* ── KIỂM TRA ─────────────────────────────────────────────────────────── */
-function check(){
-  if(locked || animating) return;
-  const L = LEVELS[lvIdx];
-  const cards = document.getElementById('stepsBox').querySelectorAll('.step');
-  clearMarks();
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px
+    }
 
-  let okCount = 0, firstWrong = -1;
-  for(let i = 0; i < order.length; i++){
-    if(order[i] === i){ okCount++; }
-    else if(firstWrong < 0){ firstWrong = i; }
-  }
+    .hide {
+      display: none !important
+    }
 
-  if(okCount === order.length){        // ─── ĐÚNG HẾT ───
-    locked = true;
-    for(let i = 0; i < cards.length; i++) cards[i].classList.add('good', 'locked');
-    runAssembly();
-    return;
-  }
+    /* ── Thanh trên: vị trí CỐ ĐỊNH ở mọi màn hình ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap
+    }
 
-  // ─── CHƯA ĐÚNG ─── thẻ nằm sai chỗ: rung nhẹ + viền đỏ
-  tries++;
-  for(let i = 0; i < cards.length; i++){
-    if(order[i] !== i){
-      cards[i].classList.add('bad');
-      if(!reduceMotion){
-        cards[i].classList.remove('shake');
-        void cards[i].offsetWidth;      // ép trình duyệt chạy lại hiệu ứng
-        cards[i].classList.add('shake');
+    .topbar h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: .3px;
+      flex: 1;
+      min-width: 180px
+    }
+
+    .iconbtn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink2);
+      box-shadow: var(--shadow);
+    }
+
+    .iconbtn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow)
+    }
+
+    /* ── Màn hình bắt đầu ── */
+    .start {
+      text-align: center;
+      padding: 40px 28px
+    }
+
+    .start h2 {
+      font-size: 34px;
+      font-weight: 800;
+      margin: 16px 0 10px;
+      letter-spacing: .3px
+    }
+
+    .start p {
+      color: var(--ink2);
+      max-width: 560px;
+      margin: 0 auto 10px
+    }
+
+    .hero {
+      max-width: 230px;
+      margin: 0 auto
+    }
+
+    .hero svg {
+      width: 100%;
+      height: auto;
+      display: block
+    }
+
+    .bigbtn {
+      background: var(--accent);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 20px 52px;
+      border-radius: 999px;
+      margin-top: 24px;
+      box-shadow: 0 4px 0 #3B6389;
+    }
+
+    .bigbtn:hover {
+      background: #3F6B94
+    }
+
+    .bigbtn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #3B6389
+    }
+
+    .calmnote {
+      display: inline-block;
+      margin-top: 20px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 16px;
+      line-height: 1.6;
+      font-weight: 600;
+    }
+
+    .covers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 26px 0 4px
+    }
+
+    .cover {
+      width: 132px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 8px;
+      background: #FDFBF7
+    }
+
+    .cover svg {
+      width: 100%;
+      height: auto;
+      display: block
+    }
+
+    .cover b {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink2);
+      margin-top: 4px;
+      line-height: 1.4
+    }
+
+    .cover .lv {
+      font-size: 11px;
+      color: var(--ink3);
+      font-weight: 700;
+      letter-spacing: .5px
+    }
+
+    .cover.done {
+      border-color: var(--ok);
+      background: var(--ok-soft)
+    }
+
+    /* ── Màn chơi ── */
+    .taskbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px
+    }
+
+    .lvtag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 5px 15px;
+      white-space: nowrap
+    }
+
+    .steptag {
+      background: var(--hint-soft);
+      color: var(--hint);
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 5px 15px;
+      white-space: nowrap
+    }
+
+    .pics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px
+    }
+
+    .pic {
+      padding: 10px 12px 12px
+    }
+
+    .pic-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px
+    }
+
+    .pic svg {
+      width: 100%;
+      height: auto;
+      max-height: 210px;
+      display: block
+    }
+
+    .pic .cap {
+      font-size: 14px;
+      color: var(--ink2);
+      min-height: 1.75em;
+      margin-top: 4px;
+      font-weight: 600
+    }
+
+    .mission {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start
+    }
+
+    .mission .who {
+      flex: 0 0 62px
+    }
+
+    .mission .who svg {
+      width: 62px;
+      height: auto;
+      display: block
+    }
+
+    .mission p {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.6
+    }
+
+    .mission small {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink2);
+      margin-top: 4px
+    }
+
+    /* ── Các thẻ bước ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FDFBF7;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+
+    .step:hover {
+      border-color: var(--accent)
+    }
+
+    .step .num {
+      flex: 0 0 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 19px;
+    }
+
+    .step .txt {
+      flex: 1;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.5
+    }
+
+    .step .grip {
+      flex: 0 0 auto;
+      color: var(--ink3);
+      font-size: 22px;
+      cursor: grab;
+      padding: 0 4px;
+      letter-spacing: 2px
+    }
+
+    .step .arrows {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 0 0 auto
+    }
+
+    .step .arrows button {
+      width: 38px;
+      height: 26px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink2);
+      font-size: 13px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step .arrows button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .step .arrows button:disabled {
+      opacity: .3;
+      cursor: default
+    }
+
+    .step.dragging {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(46, 61, 80, .18);
+      z-index: 5;
+      position: relative;
+      cursor: grabbing;
+    }
+
+    .step.bad {
+      border-color: var(--warn);
+      background: var(--warn-soft)
+    }
+
+    .step.bad .num {
+      background: #F6D9D3;
+      color: var(--warn)
+    }
+
+    .step.shake {
+      animation: nudge .42s ease-in-out
+    }
+
+    @keyframes nudge {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      18% {
+        transform: translateX(-5px)
+      }
+
+      38% {
+        transform: translateX(5px)
+      }
+
+      58% {
+        transform: translateX(-3px)
+      }
+
+      78% {
+        transform: translateX(3px)
       }
     }
-  }
-  playWrong();
-  const sub = 'Bạn đã đặt đúng ' + okCount + '/' + order.length + ' bước.'
-    + (tries >= 2 && firstWrong >= 0
-        ? ' 💡 Bước thứ ' + (firstWrong + 1) + ' phải là: “' + L.steps[firstWrong] + '”'
-        : '')
-    + (tries >= 3 ? ' 💡 ' + L.tip : '');
-  setFeedback('no', 'Có vẻ sai rồi. Hãy thử lại xem bước nào cần làm trước nhé!', sub);
-  document.getElementById('heroPlay').innerHTML = bolt('think');
+
+    .step.good {
+      border-color: var(--ok);
+      background: var(--ok-soft)
+    }
+
+    .step.good .num {
+      background: #CFE6DA;
+      color: var(--ok)
+    }
+
+    .step.locked .grip,
+    .step.locked .arrows {
+      opacity: .25;
+      pointer-events: none
+    }
+
+    .step.locked {
+      cursor: default
+    }
+
+    .step.locked:hover {
+      border-color: var(--ok)
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px
+    }
+
+    .checkbtn {
+      background: var(--ok);
+      color: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      padding: 15px 42px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #478065
+    }
+
+    .checkbtn:hover {
+      background: #4F8C6F
+    }
+
+    .checkbtn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #478065
+    }
+
+    .ghostbtn {
+      background: var(--card);
+      border: 2px solid var(--line);
+      color: var(--ink2);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: 999px
+    }
+
+    .ghostbtn:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .nextbtn {
+      background: var(--accent);
+      color: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      padding: 15px 42px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #3B6389
+    }
+
+    .nextbtn:hover {
+      background: #3F6B94
+    }
+
+    .nextbtn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #3B6389
+    }
+
+    .feedback {
+      margin-top: 14px;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.6
+    }
+
+    .feedback.ok {
+      background: var(--ok-soft);
+      color: var(--ok)
+    }
+
+    .feedback.no {
+      background: var(--warn-soft);
+      color: var(--warn)
+    }
+
+    .feedback.tip {
+      background: var(--hint-soft);
+      color: var(--hint)
+    }
+
+    .feedback .sub {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 6px
+    }
+
+    /* ── Tiến trình ── */
+    .progress {
+      margin-top: 14px;
+      padding: 14px 18px
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap
+    }
+
+    .progress-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink2);
+      flex: 1;
+      min-width: 180px
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      background: #fff
+    }
+
+    .dot.done {
+      background: var(--ok);
+      border-color: var(--ok)
+    }
+
+    .dot.now {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft)
+    }
+
+    /* ── Kết thúc ── */
+    .end {
+      text-align: center;
+      padding: 40px 28px
+    }
+
+    .end h2 {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 14px 0 10px
+    }
+
+    .endpic {
+      max-width: 250px;
+      margin: 0 auto
+    }
+
+    .endpic svg {
+      width: 100%;
+      height: auto;
+      display: block
+    }
+
+    .endlist {
+      max-width: 520px;
+      margin: 22px auto 0;
+      text-align: left
+    }
+
+    .endlist div {
+      background: var(--ok-soft);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 8px;
+      font-size: 17px;
+      font-weight: 600
+    }
+
+    .endrow {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px
+    }
+
+    @media (max-width:720px) {
+      body {
+        font-size: 18px;
+        padding: 12px
+      }
+
+      .pics {
+        grid-template-columns: 1fr
+      }
+
+      .pic svg {
+        max-height: 190px
+      }
+
+      .step .txt {
+        font-size: 18px
+      }
+
+      .start h2 {
+        font-size: 28px
+      }
+
+      .bigbtn {
+        font-size: 21px;
+        padding: 17px 38px
+      }
+    }
+
+    /* Máy bật "giảm chuyển động" → bỏ hết hiệu ứng, kể cả rung nhẹ */
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important;
+        animation: none !important
+      }
+    }
+  
+/* ===== BỘ CHUNG v2 ===== */
+/* ═══════════════════════════════════════════════════════════════════
+   BỘ CHUNG v2 — giao diện: chủ đề màu, cỡ chữ, chuyển động, cài đặt
+   Mọi thứ ở đây đặt trên body[data-...] nên đè được biến màu của game
+   mà không phải sửa một dòng CSS cũ nào.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Chủ đề màu: đổi màu nhấn, giữ nguyên nền giấy dịu ── */
+body[data-theme=sky] { --accent: #4B7BA8; --accent-soft: #E8F0F7; --accent-d: #3B6389 }
+body[data-theme=leaf] { --accent: #4F8A6B; --accent-soft: #E7F2EB; --accent-d: #3C6E53 }
+body[data-theme=sun] { --accent: #B8793A; --accent-soft: #FAEFE0; --accent-d: #95602C }
+body[data-theme=plum] { --accent: #7E6BA8; --accent-soft: #EFEBF7; --accent-d: #63538A }
+
+/* ── Cỡ chữ: bé nhìn kém hoặc ngồi xa thì tăng lên ── */
+body[data-text=md] { font-size: 19px }
+body[data-text=lg] { font-size: 21px }
+body[data-text=xl] { font-size: 23px }
+@media (max-width:720px) {
+  body[data-text=md] { font-size: 18px }
+  body[data-text=lg] { font-size: 20px }
+  body[data-text=xl] { font-size: 22px }
 }
 
-/* ── Đoạn lắp ráp khi xếp đúng: hiện dần từng bước ───────────────────────
-   ⚠ setTimeout ở đây CHỈ để hiện hình lần lượt cho bé xem, KHÔNG phải đếm ngược,
-   không giới hạn thời gian chơi. Máy bật "giảm chuyển động" thì hiện luôn kết quả. */
-function runAssembly(){
-  const L = LEVELS[lvIdx];
-  const total = L.steps.length;
-  setFeedback('tip', '🔧 Đang lắp theo đúng thứ tự bạn xếp…', '');
-  if(reduceMotion){
-    setBuild(total);
-    finishLevel();
-    return;
-  }
-  animating = true;
-  let s = 0;
-  const tick = function(){
-    s++;
-    setBuild(s);
-    playStep(s - 1);
-    const cards = document.getElementById('stepsBox').querySelectorAll('.step');
-    for(let i = 0; i < cards.length; i++) cards[i].style.opacity = (i < s ? '1' : '0.45');
-    if(s < total) setTimeout(tick, 750);
-    else setTimeout(function(){
-      const cs = document.getElementById('stepsBox').querySelectorAll('.step');
-      for(let i = 0; i < cs.length; i++) cs[i].style.opacity = '1';
-      animating = false;
-      finishLevel();
-    }, 700);
+/* ── Chuyển động ─────────────────────────────────────────────────────
+   Cảnh đứng im hoàn toàn làm trẻ mất tập trung, nên nhân vật có nhịp
+   thở rất chậm (6–7 giây một nhịp, dịch 5px). Bé nhạy cảm thì chọn Tắt,
+   và máy bật "giảm chuyển động" cũng tự tắt. ── */
+@keyframes kit-breathe { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+@keyframes kit-rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes kit-twinkle { 0%,100% { opacity: .85 } 50% { opacity: 1 } }
+
+body[data-motion=gentle] .hero,
+body[data-motion=gentle] .endpic,
+body[data-motion=gentle] .roundpic,
+body[data-motion=gentle] .owlbig,
+body[data-motion=gentle] #heroStart,
+body[data-motion=gentle] #endArt { animation: kit-breathe 6.5s ease-in-out infinite }
+body[data-motion=gentle] .hero-sm,
+body[data-motion=gentle] .mission .who { animation: kit-breathe 7.5s ease-in-out infinite }
+body[data-motion=gentle] .card.start,
+body[data-motion=gentle] .card.end,
+body[data-motion=gentle] .card.roundcard { animation: kit-rise .32s ease-out both }
+body[data-motion=gentle] .kit-star { animation: kit-twinkle 4s ease-in-out infinite }
+
+body[data-motion=off] *,
+body[data-motion=off] *::before,
+body[data-motion=off] *::after { animation: none !important; transition: none !important }
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+
+/* ── Chạm trúng ngón tay: mọi nút cao tối thiểu 44px ── */
+.iconbtn, .bigbtn, .nextbtn, .checkbtn, .ghostbtn, .opt, .kit-chip { min-height: 44px }
+button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 10px
+}
+
+/* ── Sổ sao trên màn hình đầu ── */
+.kit-stars {
+  display: inline-flex; align-items: baseline; gap: 9px;
+  background: var(--accent-soft); color: var(--accent);
+  border-radius: 999px; padding: 8px 20px; margin-bottom: 6px;
+  font-weight: 800; font-size: 17px;
+}
+.kit-stars b { font-size: 22px }
+.kit-stars small { font-weight: 600; font-size: 14px; opacity: .85 }
+.kit-star { font-style: normal }
+
+/* ── Màn cài đặt ─────────────────────────────────────────────────── */
+#kitSheet { display: none }
+#kitSheet.open { display: block }
+.kit-back {
+  position: fixed; inset: 0; background: rgba(46,61,80,.42);
+  z-index: 90; backdrop-filter: blur(2px);
+}
+.kit-sheet {
+  position: fixed; z-index: 91; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: min(560px, calc(100vw - 28px)); max-height: min(88vh, 760px);
+  display: flex; flex-direction: column;
+  background: var(--card, #fff); color: var(--ink, #2E3D50);
+  border: 2px solid var(--line, #E6DFD3); border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(46,61,80,.26);
+}
+.kit-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 18px 20px 14px; border-bottom: 2px solid var(--line, #E6DFD3);
+}
+.kit-head h2 { flex: 1; font-size: 23px; font-weight: 800; margin: 0 }
+.kit-x {
+  width: 44px; height: 44px; border-radius: 50%; font-size: 19px;
+  background: var(--accent-soft); color: var(--accent); font-weight: 800;
+}
+.kit-body { overflow-y: auto; padding: 6px 20px 10px; -webkit-overflow-scrolling: touch }
+.kit-row {
+  display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  padding: 15px 0; border-bottom: 1px dashed var(--line, #E6DFD3);
+}
+.kit-row:last-child { border-bottom: 0 }
+.kit-lab { flex: 1 1 180px; font-weight: 700; font-size: 17px; line-height: 1.45 }
+.kit-lab small {
+  display: block; font-weight: 600; font-size: 14px;
+  color: var(--ink3, #8A99AC); line-height: 1.5; margin-top: 2px;
+}
+.kit-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.kit-big { font-size: 22px }
+
+.kit-ctl input[type=text] {
+  font: inherit; font-size: 17px; padding: 10px 14px; min-height: 44px;
+  border: 2px solid var(--line, #E6DFD3); border-radius: 12px;
+  background: #FDFBF7; color: inherit; width: 180px;
+}
+.kit-ctl input[type=text]:focus { border-color: var(--accent); outline: none }
+
+/* công tắc bật/tắt */
+.kit-sw { position: relative; display: inline-block; width: 62px; height: 36px; flex: none }
+.kit-sw input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+.kit-sw span {
+  position: absolute; inset: 0; border-radius: 999px; pointer-events: none;
+  background: #DCD4C6; transition: background .18s;
+}
+.kit-sw span::after {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22);
+  transition: transform .18s;
+}
+.kit-sw input:checked + span { background: var(--accent) }
+.kit-sw input:checked + span::after { transform: translateX(26px) }
+.kit-sw input:disabled + span { opacity: .4 }
+.kit-sw input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px }
+
+/* thanh kéo âm lượng — núm to để bé và bố mẹ đều dễ kéo */
+.kit-range { -webkit-appearance: none; appearance: none; width: 150px; height: 36px; background: none; cursor: pointer }
+.kit-range::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: #E6DFD3 }
+.kit-range::-moz-range-track { height: 10px; border-radius: 999px; background: #E6DFD3 }
+.kit-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); border: 4px solid #fff; margin-top: -10px;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.kit-range::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); border: 4px solid #fff;
+}
+
+/* nhóm nút chọn */
+.kit-chips { display: flex; gap: 8px; flex-wrap: wrap }
+.kit-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 2px solid var(--line, #E6DFD3); border-radius: 999px;
+  padding: 9px 16px; font-weight: 700; font-size: 15.5px;
+  background: #FDFBF7; color: var(--ink2, #5B6B80);
+}
+.kit-chip:hover { border-color: var(--accent); color: var(--accent) }
+.kit-chip.on { background: var(--accent); border-color: var(--accent); color: #fff }
+.kit-chip i { width: 15px; height: 15px; border-radius: 50%; display: inline-block; border: 2px solid rgba(255,255,255,.65) }
+.kit-sw-sky { background: #4B7BA8 } .kit-sw-leaf { background: #4F8A6B }
+.kit-sw-sun { background: #B8793A } .kit-sw-plum { background: #7E6BA8 }
+
+.kit-mini {
+  border: 2px solid var(--line, #E6DFD3); border-radius: 999px;
+  padding: 8px 15px; font-weight: 700; font-size: 14.5px; color: var(--ink3, #8A99AC);
+}
+.kit-mini:hover { border-color: var(--accent); color: var(--accent) }
+
+.kit-foot { padding: 14px 20px 18px; border-top: 2px solid var(--line, #E6DFD3) }
+.kit-done {
+  width: 100%; background: var(--accent); color: #fff;
+  font-size: 20px; font-weight: 800; padding: 15px; border-radius: 999px;
+  box-shadow: 0 4px 0 var(--accent-d, #3B6389);
+}
+.kit-done:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-d, #3B6389) }
+
+@media (max-width:560px) {
+  .kit-sheet { width: 100vw; max-height: 92vh; border-radius: 22px 22px 0 0; top: auto; bottom: 0; transform: translateX(-50%) }
+  .kit-range { width: 120px }
+  .iconbtn .lbl { display: none }
+}
+
+
+    /* ── Lớp hình v2 ───────────────────────────────────────────────────── */
+    .lu { display: block; flex: none }
+    .topbar h1 { display: flex; align-items: center; gap: 9px }
+    .iconbtn { gap: 7px }
+
+    /* thẻ bước: bóng nhẹ cho cảm giác cầm nắm được */
+    .step { box-shadow: 0 1px 3px rgba(46,61,80,.06) }
+    .step.dragging { box-shadow: 0 10px 24px rgba(46,61,80,.20) }
+    .pic svg { filter: saturate(1.02) }
+</style>
+</head>
+
+<body>
+  <svg id="artDefs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><filter id="aSoft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.6" flood-color="#2E3D50" flood-opacity=".17"/></filter><filter id="aSoftS" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#2E3D50" flood-opacity=".15"/></filter><radialGradient id="aShine" cx="36%" cy="26%" r="72%"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="55%" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="aGround" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6B5B45" stop-opacity=".30"/><stop offset="1" stop-color="#6B5B45" stop-opacity="0"/></radialGradient></defs></svg>
+  <div class="wrap">
+
+    <div class="topbar">
+      <h1><span id="hIco"></span>Kỹ sư quy trình</h1>
+      <button class="iconbtn" id="musicBtn" onclick="toggleMusic()" aria-label="Bật hoặc tắt nhạc nền">
+        <span id="musicIcon"></span><span id="musicText">Nhạc: Bật</span>
+      </button>
+      <button class="iconbtn" id="soundBtn" onclick="toggleSound()" aria-label="Bật hoặc tắt tiếng khen và giọng đọc">
+        <span id="soundIcon"></span><span id="soundText">Âm thanh: Bật</span>
+      </button>
+    </div>
+
+    <!-- ══ BẮT ĐẦU ══ -->
+    <div class="card start" id="screenStart">
+      <div class="hero" id="heroStart"></div>
+      <h2>Kỹ sư quy trình</h2>
+      <p>Chào bạn! Mình là Bác Bu-lông.</p>
+      <p>Mình có 6 việc cần làm, nhưng các bước bị lẫn lộn hết rồi.
+        Bạn hãy xếp lại đúng thứ tự giúp mình nhé.</p>
+      <div class="calmnote">
+        🕊️ Không tính giờ. Bạn cứ nghĩ thật kỹ.<br>
+        Xếp chưa đúng cũng không sao, mình sẽ chỉ chỗ cho bạn.
+      </div>
+      <div class="covers" id="coversBox"></div>
+      <button class="bigbtn" onclick="startGame()">▶️ Bắt đầu</button>
+      <div style="margin-top:16px;font-size:15px;color:var(--ink3);font-weight:600" id="startHint"></div>
+    </div>
+
+    <!-- ══ CHƠI ══ -->
+    <div id="screenPlay" class="hide">
+      <div class="taskbar">
+        <span class="lvtag" id="lvTag"></span>
+        <span class="steptag" id="stepTag"></span>
+      </div>
+
+      <div class="pics">
+        <div class="card pic">
+          <div class="pic-title">🎯 Mục tiêu</div>
+          <div id="picGoal"></div>
+          <div class="cap" id="capGoal"></div>
+        </div>
+        <div class="card pic">
+          <div class="pic-title">🔧 Của bạn</div>
+          <div id="picBuild"></div>
+          <div class="cap" id="capBuild"></div>
+        </div>
+      </div>
+
+      <div class="mission">
+        <div class="who" id="heroPlay"></div>
+        <div>
+          <p id="missionText"></p>
+          <small id="missionHow">Kéo thẻ để đổi chỗ, hoặc bấm ▲ ▼ ở bên phải thẻ.</small>
+        </div>
+      </div>
+
+      <div class="card steps" id="stepsBox"></div>
+
+      <div class="actions" id="actionsBox"></div>
+      <div class="feedback hide" id="feedbackBox" role="status" aria-live="polite"></div>
+
+      <div class="card progress">
+        <div class="progress-top">
+          <div class="progress-label" id="progressLabel"></div>
+          <div class="dots" id="dotsBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ KẾT THÚC ══ -->
+    <div class="card end hide" id="screenEnd">
+      <div class="endpic" id="endArt"></div>
+      <h2 id="endTitle">Hoàn thành xuất sắc!</h2>
+      <p id="endText" style="color:var(--ink2);max-width:560px;margin:0 auto"></p>
+      <div class="endlist" id="endList"></div>
+      <div class="endrow" id="endButtons"></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════════════════
+       1. HÌNH VẼ (SVG nằm ngay trong file — không có file ảnh rời)
+       Mỗi hình là một hàm art(n, total): vẽ ra trạng thái SAU KHI làm xong n bước.
+       Nhờ vậy cùng một hình dùng được cho cả "mục tiêu" (n = total)
+       và cho đoạn lắp ráp từng bước (n = 1, 2, 3…).
+       ═══════════════════════════════════════════════════════════════════════ */
+
+    /* ── Icon giao diện: Lucide v1.89 (ISC) ──────────────────────────────
+       Copyright (c) 2026 Lucide Icons and Contributors.
+       Nét vẽ lấy nguyên từ gói lucide-static, nhúng thẳng vào file để game
+       vẫn chạy offline. Vì sao không dùng emoji ở phần giao diện: mỗi máy vẽ
+       emoji một kiểu, có máy ra hình đen trắng — icon nét thì ở đâu cũng như nhau.
+       Emoji trong NỘI DUNG trò chơi thì giữ nguyên, vì đó là bài học. */
+    const LU = {"music": "<path d=\"M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /> <circle cx=\"6\" cy=\"19\" r=\"3\" />", "music-off": "<path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /> <path d=\"m16.5 14.5 5-5\" /> <path d=\"m16.5 9.5 5 5\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "bell-off": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742\" /> <path d=\"m2 2 20 20\" /> <path d=\"M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "book-open": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "help-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "notebook": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\" /> <path d=\"M2 6h4\" /> <path d=\"M2 10h4\" /> <path d=\"M2 14h4\" /> <path d=\"M2 18h4\" /> <path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "rotate": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\" />", "graduation": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "message": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" /> <path d=\"M7.828 13.07A3 3 0 0 1 12 8.764a3 3 0 0 1 5.004 2.224 3 3 0 0 1-.832 2.083l-3.447 3.62a1 1 0 0 1-1.45-.001z\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "volume": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "calendar": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />"};
+    const ico = (n, sz) => '<svg class="lu" width="' + (sz || 20) + '" height="' + (sz || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (LU[n] || '') + '</svg>';
+    window.ico = ico;   /* const trong script thường KHÔNG gắn vào window — phải gán tay */
+
+    const sv = inner =>
+      '<svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hình minh hoạ">'
+      + '<g filter="url(#aSoft)">' + inner + '</g>' + '</svg>';
+
+    const K = {
+      ink: '#2E3D50', line: '#DCD2C0', floor: '#EFE7DA', sky: '#E6F0F7',
+      metal: '#C9D6E2', metalD: '#9FB3C6', body: '#7FA8C9', bodyD: '#5E86A6',
+      red: '#CE5540', grn: '#5B9E7E', yel: '#E4B84D', lit: '#F2C14E',
+      soil: '#A9743F', soilD: '#8B5D31', grass: '#5B9E7E', grassD: '#478065',
+      wood: '#C89B6A', dough: '#F0E0BE', doughD: '#DCC79A', cream: '#FFF6E4',
+      cake: '#D9A566', cakeD: '#B9853F', plate: '#F4EFE6', oven: '#B7C3CE', ovenD: '#8D9AA6',
+    };
+
+    const floorLine = () =>
+      '<rect x="0" y="196" width="300" height="24" fill="' + K.floor + '"/>'
+      + '<line x1="0" y1="196" x2="300" y2="196" stroke="' + K.line + '" stroke-width="2"/>';
+
+    const sparkles = () =>
+      '<g stroke="' + K.lit + '" stroke-width="3" stroke-linecap="round">'
+      + '<line x1="58" y1="58" x2="44" y2="50"/><line x1="56" y1="78" x2="40" y2="78"/><line x1="60" y1="98" x2="45" y2="106"/>'
+      + '<line x1="242" y1="58" x2="256" y2="50"/><line x1="244" y1="78" x2="260" y2="78"/><line x1="240" y1="98" x2="255" y2="106"/>'
+      + '</g>';
+
+    /* ── ROBOT — 7 bước ────────────────────────────────────────────────────
+       1 chân · 2 thân · 3 đầu · 4 cánh tay · 5 ăng-ten · 6 bật đèn mắt · 7 khởi động */
+    function robotArt(n, total) {
+      const done = n >= total;                       // xong màn thì cho robot cười, dù màn chỉ có 3 bước
+      const lit = n >= 6 || (done && n >= 3);
+      const smile = n >= 7 || (done && n >= 3);
+      let s = floorLine();
+      if (n >= 1) s += '<rect x="124" y="146" width="18" height="42" rx="6" fill="' + K.metal + '"/>'
+        + '<rect x="158" y="146" width="18" height="42" rx="6" fill="' + K.metal + '"/>'
+        + '<rect x="114" y="183" width="32" height="14" rx="5" fill="' + K.ink + '"/>'
+        + '<rect x="154" y="183" width="32" height="14" rx="5" fill="' + K.ink + '"/>';
+      if (n >= 2) s += '<rect x="106" y="88" width="88" height="62" rx="16" fill="' + K.body + '"/>'
+        + '<rect x="121" y="103" width="58" height="30" rx="9" fill="' + K.bodyD + '" opacity=".38"/>'
+        + '<circle cx="136" cy="118" r="6" fill="' + K.red + '"/>'
+        + '<circle cx="150" cy="118" r="6" fill="' + K.yel + '"/>'
+        + '<circle cx="164" cy="118" r="6" fill="' + K.grn + '"/>';
+      if (n >= 3) s += '<rect x="142" y="78" width="16" height="14" rx="4" fill="' + K.metalD + '"/>'
+        + '<rect x="120" y="38" width="60" height="44" rx="14" fill="' + K.metal + '"/>';
+      if (n >= 4) s += '<rect x="80" y="97" width="28" height="14" rx="7" fill="' + K.metal + '"/>'
+        + '<circle cx="78" cy="104" r="10" fill="' + K.bodyD + '"/>'
+        + '<rect x="192" y="97" width="28" height="14" rx="7" fill="' + K.metal + '"/>'
+        + '<circle cx="222" cy="104" r="10" fill="' + K.bodyD + '"/>';
+      if (n >= 5) s += '<line x1="150" y1="38" x2="150" y2="20" stroke="' + K.metalD + '" stroke-width="4" stroke-linecap="round"/>'
+        + '<circle cx="150" cy="16" r="6" fill="' + K.red + '"/>';
+      if (n >= 3) {                                    // mặt chỉ vẽ khi đã có đầu
+        if (lit) s += '<circle cx="136" cy="57" r="12" fill="' + K.lit + '" opacity=".22"/>'
+          + '<circle cx="164" cy="57" r="12" fill="' + K.lit + '" opacity=".22"/>';
+        s += '<circle cx="136" cy="57" r="7" fill="' + (lit ? K.lit : K.ink) + '"/>'
+          + '<circle cx="164" cy="57" r="7" fill="' + (lit ? K.lit : K.ink) + '"/>';
+        s += smile
+          ? '<path d="M138 70 q12 11 24 0" stroke="' + K.ink + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+          : '<line x1="140" y1="70" x2="160" y2="70" stroke="' + K.ink + '" stroke-width="3.5" stroke-linecap="round"/>';
+      }
+      if (smile && n >= 3) s += sparkles();
+      return sv(s);
+    }
+
+    /* ── TRỒNG CÂY — 5 bước ───────────────────────────────────────────────
+       1 đào hố · 2 đặt hạt · 3 lấp đất · 4 tưới nước · 5 nảy mầm */
+    function treeArt(n, total) {
+      const done = n >= total;
+      let s = '<rect x="0" y="0" width="300" height="164" fill="' + K.sky + '"/>'
+        + '<rect x="0" y="164" width="300" height="56" fill="' + K.soil + '"/>'
+        + '<line x1="0" y1="164" x2="300" y2="164" stroke="' + K.soilD + '" stroke-width="2"/>';
+      if (done) s += '<circle cx="248" cy="42" r="20" fill="' + K.lit + '"/>'
+        + '<g stroke="' + K.lit + '" stroke-width="3" stroke-linecap="round">'
+        + '<line x1="248" y1="12" x2="248" y2="4"/><line x1="278" y1="42" x2="288" y2="42"/>'
+        + '<line x1="270" y1="20" x2="277" y2="13"/><line x1="270" y1="64" x2="277" y2="71"/></g>';
+      if (n === 0) {                                   // chưa làm gì: đất phẳng, chưa có hố
+        s += '<path d="M112 164 q10 -5 20 0 M156 164 q10 -5 20 0" stroke="' + K.soilD + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+      } else if (n <= 2) {                             // hố còn hở
+        s += '<path d="M120 164 q30 42 60 0 Z" fill="' + K.soilD + '"/>';
+        s += '<path d="M104 158 l14 -10 l6 10 Z" fill="' + K.metalD + '"/>'      // lưỡi xẻng
+          + '<line x1="116" y1="150" x2="94" y2="118" stroke="' + K.wood + '" stroke-width="5" stroke-linecap="round"/>';
+        if (n >= 2) s += '<ellipse cx="150" cy="182" rx="7" ry="5" fill="#8A6A3A"/>'
+          + '<ellipse cx="148" cy="180" rx="2.4" ry="1.6" fill="#C4A473"/>';
+      } else {                                       // đã lấp đất thành mô
+        s += '<path d="M116 164 q34 -20 68 0 Z" fill="' + K.soilD + '"/>';
+      }
+      if (n === 4)                                    // đúng lúc đang tưới
+        s += '<g transform="translate(214,104)">'
+          + '<rect x="-24" y="-14" width="42" height="30" rx="8" fill="' + K.body + '"/>'
+          + '<rect x="-14" y="-22" width="16" height="9" rx="4" fill="' + K.bodyD + '"/>'
+          + '<path d="M-24 -6 q-22 4 -26 20" stroke="' + K.bodyD + '" stroke-width="6" fill="none" stroke-linecap="round"/>'
+          + '<path d="M18 -8 q14 6 12 20" stroke="' + K.bodyD + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
+          + '</g>'
+          + '<g fill="#7FB3D5"><ellipse cx="184" cy="132" rx="3.5" ry="6"/><ellipse cx="174" cy="146" rx="3.5" ry="6"/>'
+          + '<ellipse cx="192" cy="148" rx="3.5" ry="6"/><ellipse cx="180" cy="160" rx="3.5" ry="6"/></g>';
+      if (n >= 5)                                     // mầm cây
+        s += '<line x1="150" y1="156" x2="150" y2="112" stroke="' + K.grassD + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<path d="M150 128 q-26 -6 -30 -24 q22 -3 30 24 Z" fill="' + K.grass + '"/>'
+          + '<path d="M150 120 q26 -8 32 -26 q-24 -2 -32 26 Z" fill="' + K.grass + '"/>'
+          + '<path d="M150 112 q-4 -14 4 -22 q8 10 -4 22 Z" fill="' + K.grassD + '"/>';
+      return sv(s);
+    }
+
+    /* ── LÀM BÁNH — 8 bước ────────────────────────────────────────────────
+       1 đổ bột · 2 đập trứng · 3 trộn · 4 rót vào khuôn · 5 vào lò
+       6 lấy bánh ra · 7 phết kem · 8 cắm nến */
+    function cakeArt(n, total) {
+      const done = n >= total;
+      let s = '<rect x="0" y="0" width="300" height="220" fill="#FDFBF7"/>' + floorLine();
+      if (n <= 3) {                                    // giai đoạn trong bát
+        s += '<path d="M96 128 q54 42 108 0 Z" fill="' + K.plate + '"/>'
+          + '<path d="M96 128 q54 42 108 0" fill="none" stroke="' + K.line + '" stroke-width="3"/>'
+          + '<rect x="92" y="122" width="116" height="9" rx="4" fill="' + K.metal + '"/>';
+        if (n === 1 || n === 2) s += '<path d="M112 128 q38 24 76 0 Z" fill="' + K.dough + '"/>'
+          + '<path d="M124 128 q26 -12 52 0" fill="none" stroke="' + K.doughD + '" stroke-width="3"/>';
+        if (n === 2)                                  // trứng đang rơi vào bát
+          s += '<path d="M138 84 q-14 -4 -12 -14 q10 -8 20 -2 Z" fill="' + K.cream + '" stroke="' + K.line + '" stroke-width="2"/>'
+            + '<path d="M162 84 q14 -4 12 -14 q-10 -8 -20 -2 Z" fill="' + K.cream + '" stroke="' + K.line + '" stroke-width="2"/>'
+            + '<ellipse cx="150" cy="102" rx="11" ry="9" fill="' + K.yel + '"/>';
+        if (n >= 3) {
+          s += '<path d="M112 128 q38 26 76 0 Z" fill="' + K.doughD + '"/>'
+            + '<ellipse cx="150" cy="128" rx="38" ry="7" fill="' + K.dough + '"/>'
+            + '<line x1="176" y1="112" x2="196" y2="66" stroke="' + K.metalD + '" stroke-width="5" stroke-linecap="round"/>'
+            + '<path d="M170 118 q10 -12 12 -22 M176 120 q8 -14 8 -24" stroke="' + K.metal + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+        }
+      } else if (n === 4) {                            // khuôn đã có bột
+        s += '<rect x="102" y="120" width="96" height="46" rx="8" fill="' + K.metal + '"/>'
+          + '<rect x="108" y="126" width="84" height="30" rx="5" fill="' + K.doughD + '"/>'
+          + '<rect x="94" y="114" width="112" height="10" rx="5" fill="' + K.metalD + '"/>';
+      } else if (n === 5) {                            // trong lò, đang nướng
+        s += '<rect x="78" y="82" width="144" height="104" rx="12" fill="' + K.oven + '"/>'
+          + '<rect x="90" y="96" width="120" height="64" rx="8" fill="#5E6B78"/>'
+          + '<rect x="100" y="128" width="100" height="26" rx="5" fill="' + K.cake + '"/>'
+          + '<rect x="96" y="166" width="108" height="10" rx="5" fill="' + K.ovenD + '"/>'
+          + '<circle cx="204" cy="171" r="5" fill="' + K.red + '"/>'
+          + '<g stroke="' + K.lit + '" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85">'
+          + '<path d="M124 76 q6 -12 0 -22"/><path d="M150 72 q6 -12 0 -22"/><path d="M176 76 q6 -12 0 -22"/></g>';
+      } else {                                       // 6, 7, 8 — bánh đã ra khỏi lò
+        s += '<ellipse cx="150" cy="182" rx="82" ry="12" fill="' + K.plate + '"/>'
+          + '<ellipse cx="150" cy="180" rx="82" ry="10" fill="none" stroke="' + K.line + '" stroke-width="2"/>'
+          + '<rect x="92" y="130" width="116" height="50" rx="8" fill="' + K.cake + '"/>'
+          + '<rect x="92" y="130" width="116" height="12" rx="6" fill="' + K.cakeD + '"/>';
+        if (n >= 7)
+          s += '<path d="M88 132 q16 -18 34 0 q16 -18 34 0 q16 -18 34 0 q10 8 -4 10 h-94 q-14 -2 -4 -10 Z" fill="' + K.cream + '"/>'
+            + '<path d="M88 132 q16 -18 34 0 q16 -18 34 0 q16 -18 34 0" fill="none" stroke="' + K.line + '" stroke-width="2"/>';
+        if (n >= 8)
+          s += '<rect x="146" y="88" width="9" height="30" rx="3" fill="' + K.red + '"/>'
+            + '<rect x="145" y="88" width="11" height="7" rx="3" fill="' + K.cream + '"/>'
+            + '<path d="M150 86 q-7 -8 0 -16 q7 8 0 16 Z" fill="' + K.lit + '"/>'
+            + '<circle cx="112" cy="122" r="7" fill="' + K.red + '"/><circle cx="188" cy="122" r="7" fill="' + K.red + '"/>';
+        if (done && n >= 8) s += sparkles();
+      }
+      return sv(s);
+    }
+
+    const ART = { robot: robotArt, tree: treeArt, cake: cakeArt };
+
+    /* ── Bác Bu-lông — nhân vật dẫn chuyện, giữ NGUYÊN hình dáng ở mọi màn ── */
+    function bolt(mood) {
+      const happy = mood === 'happy', think = mood === 'think';
+      let s = '<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+      s += '<ellipse cx="50" cy="112" rx="30" ry="6" fill="url(#aGround)"/>';                   // bóng dưới chân
+      s += '<g filter="url(#aSoft)">';
+      s += '<rect x="26" y="12" width="48" height="16" rx="6" fill="' + K.yel + '"/>';          // mũ công nhân
+      s += '<path d="M22 28 q28 -22 56 0 Z" fill="' + K.yel + '"/>';
+      s += '<rect x="18" y="26" width="64" height="7" rx="3.5" fill="#C29A34"/>';
+      s += '<rect x="28" y="33" width="44" height="40" rx="14" fill="' + K.metal + '"/>';       // đầu
+      s += '<rect x="28" y="33" width="44" height="40" rx="14" fill="url(#aShine)"/>';           // ánh sáng trên mặt kim loại
+      s += '<circle cx="41" cy="50" r="5" fill="' + K.ink + '"/><circle cx="59" cy="50" r="5" fill="' + K.ink + '"/>';
+      s += '<circle cx="42.6" cy="48.4" r="1.7" fill="#fff" opacity=".92"/><circle cx="60.6" cy="48.4" r="1.7" fill="#fff" opacity=".92"/>';
+      s += happy
+        ? '<path d="M42 61 q8 8 16 0" stroke="' + K.ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        : '<line x1="43" y1="62" x2="57" y2="62" stroke="' + K.ink + '" stroke-width="3" stroke-linecap="round"/>';
+      s += '<rect x="30" y="73" width="40" height="34" rx="10" fill="' + K.body + '"/>';        // thân
+      s += '<rect x="30" y="73" width="40" height="34" rx="10" fill="url(#aShine)"/>';
+      s += '<rect x="40" y="80" width="20" height="14" rx="5" fill="' + K.bodyD + '" opacity=".5"/>';
+      s += '<rect x="26" y="12" width="48" height="16" rx="6" fill="url(#aShine)"/>';            // ánh sáng trên mũ
+      if (think) s += '<circle cx="82" cy="30" r="4" fill="' + K.accent + '" opacity=".5"/>'
+        + '<circle cx="90" cy="20" r="6" fill="' + K.accent + '" opacity=".35"/>';
+      if (happy) s += '<g stroke="' + K.lit + '" stroke-width="2.6" stroke-linecap="round">'
+        + '<line x1="16" y1="44" x2="8" y2="40"/><line x1="14" y1="56" x2="5" y2="56"/>'
+        + '<line x1="84" y1="44" x2="92" y2="40"/><line x1="86" y1="56" x2="95" y2="56"/></g>';
+      return s + '</g></svg>';
+    }
+    const ACC = '#4B7BA8';
+    K.accent = ACC;
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       2. NỘI DUNG — 6 MÀN, SỐ BƯỚC TĂNG DẦN 3 → 4 → 5 → 6 → 7 → 8
+       `steps` viết theo ĐÚNG THỨ TỰ. Game tự xáo trộn khi hiện ra.
+       Thứ tự các bước phải KHỚP với thứ tự bộ phận trong hàm vẽ ở trên.
+       ═══════════════════════════════════════════════════════════════════════ */
+    const LEVELS = [
+      {
+        id: 'robot3', theme: 'robot', name: 'Con robot nhỏ', goalName: 'con robot nhỏ',
+        mission: 'Hãy giúp tôi lắp ráp con robot này theo đúng thứ tự nhé!',
+        steps: ['Lắp chân.', 'Gắn thân vào chân.', 'Nối đầu vào thân.'],
+        tip: 'Con robot phải đứng được trước đã. Bộ phận nào chạm xuống đất?'
+      },
+      {
+        id: 'robot4', theme: 'robot', name: 'Con robot có cánh tay', goalName: 'con robot',
+        mission: 'Hãy giúp tôi lắp ráp con robot này theo đúng thứ tự nhé!',
+        steps: ['Lắp chân.', 'Gắn thân vào chân.', 'Nối đầu vào thân.', 'Lắp cánh tay.'],
+        tip: 'Phải có thân rồi mới gắn được đầu và cánh tay vào thân.'
+      },
+      {
+        id: 'tree5', theme: 'tree', name: 'Trồng một cái cây', goalName: 'cây con',
+        mission: 'Hãy giúp tôi trồng cái cây này theo đúng thứ tự nhé!',
+        steps: ['Đào một cái hố.', 'Đặt hạt giống xuống hố.', 'Lấp đất lại.',
+          'Tưới nước cho hạt.', 'Hạt nảy mầm thành cây con.'],
+        tip: 'Chưa có hố thì chưa đặt hạt xuống được đâu.'
+      },
+      {
+        id: 'cake6', theme: 'cake', name: 'Làm một chiếc bánh', goalName: 'chiếc bánh',
+        mission: 'Hãy giúp tôi làm chiếc bánh này theo đúng thứ tự nhé!',
+        steps: ['Đổ bột vào bát.', 'Đập trứng vào bát.', 'Trộn bột với trứng.',
+          'Rót bột vào khuôn.', 'Cho khuôn vào lò nướng.', 'Lấy bánh ra khỏi lò.'],
+        tip: 'Trộn xong mới rót được. Muốn lấy bánh ra thì phải cho vào lò trước.'
+      },
+      {
+        id: 'robot7', theme: 'robot', name: 'Robot biết khởi động', goalName: 'con robot hoàn chỉnh',
+        mission: 'Hãy giúp tôi lắp con robot này rồi cho nó khởi động nhé!',
+        steps: ['Lắp chân.', 'Gắn thân vào chân.', 'Nối đầu vào thân.', 'Lắp cánh tay.',
+          'Gắn ăng-ten lên đầu.', 'Bật đèn ở hai mắt.', 'Bấm nút khởi động.'],
+        tip: 'Lắp xong hết các bộ phận thì mới bật đèn và bấm nút khởi động được.'
+      },
+      {
+        id: 'cake8', theme: 'cake', name: 'Bánh sinh nhật', goalName: 'chiếc bánh sinh nhật',
+        mission: 'Hãy giúp tôi làm chiếc bánh sinh nhật này theo đúng thứ tự nhé!',
+        steps: ['Đổ bột vào bát.', 'Đập trứng vào bát.', 'Trộn bột với trứng.',
+          'Rót bột vào khuôn.', 'Cho khuôn vào lò nướng.', 'Lấy bánh ra khỏi lò.',
+          'Phết kem lên bánh.', 'Cắm nến lên bánh.'],
+        tip: 'Bánh phải nướng xong và lấy ra khỏi lò thì mới phết kem được.'
+      },
+    ];
+
+    window.KIT_CFG = {"beat": 0.34, "melody": [["G4", 1], ["C5", 1], ["E5", 1], ["C5", 1], ["D5", 1], ["G5", 1], ["E5", 2], ["F5", 1], ["E5", 1], ["D5", 1], ["C5", 1], ["D5", 1], ["E5", 1], ["C5", 2], ["E5", 1], ["G5", 1], ["A5", 1], ["G5", 1], ["F5", 1], ["E5", 1], ["D5", 2], ["C5", 1], ["E5", 1], ["G5", 1], ["C6", 1], ["G5", 2], [null, 2]], "bass": [["C3", 4], ["G3", 4], ["F3", 4], ["C3", 4], ["A3", 4], ["F3", 4], ["G3", 4], ["C3", 4]], "cheers": ["Hoàn thành xuất sắc!", "Đúng thứ tự rồi! Bạn giỏi quá!", "Tuyệt vời! Bạn xếp đúng hết rồi!"], "wrongSay": "Ố ồ. Thử lại nhé.", "qcount": 0};
+/* ═══════════════════════════════════════════════════════════════════════
+   BỘ CHUNG v2 — âm thanh, cài đặt, chuyển động, sổ sao
+   Dùng chung cho cả 4 game. Mỗi game vẫn là MỘT file chạy offline.
+
+   Âm thanh: dựng sẵn cả đoạn nhạc và từng tiếng vào bộ nhớ bằng
+   OfflineAudioContext rồi phát lại → máy bận cũng không giật, không rè.
+   Tiếng chuông gỗ có bồi âm và vang nhẹ, mọi nốt vào êm và tắt dần.
+
+   Cài đặt dùng CHUNG cho 4 game (một khoá localStorage duy nhất):
+   bật/tắt và âm lượng riêng cho nhạc · tiếng · giọng đọc, cỡ chữ,
+   mức chuyển động, màu chủ đề, tên bé, số câu mỗi bài.
+
+   Mặc định LẦN ĐẦU: nhạc TẮT, tiếng BẬT nhỏ. Tài liệu thiết kế cho trẻ
+   tự kỷ khuyên âm thanh nên tắt sẵn và có chỉnh âm lượng, vì độ nhạy
+   giác quan mỗi bé một khác. Máy đã từng chơi thì giữ nguyên lựa chọn cũ.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var CFG = window.KIT_CFG || {};
+  var LSKEY = 'nfy_kid_v2';
+
+  /* ── 1. CÀI ĐẶT DÙNG CHUNG ────────────────────────────────────────── */
+  var DEF = {
+    v: 2,
+    name: '',          // tên bé, dùng trong lời khen
+    musicOn: false,    // lần đầu: TẮT
+    musicVol: 0.5,     // 0..1
+    sfxOn: true,
+    sfxVol: 0.6,
+    voiceOn: true,
+    rate: 0.9,         // tốc độ giọng đọc
+    motion: 'gentle',  // gentle | off
+    text: 'md',        // md | lg | xl
+    theme: 'sky',      // sky | leaf | sun | plum
+    qcount: 0,         // 0 = theo mặc định của game
+    stars: 0,          // sao tích luỹ qua mọi buổi
+    days: {}           // 'YYYY-MM-DD' -> số sao hôm đó
   };
-  setTimeout(tick, 350);
-}
+  var S = {};
+  for (var k in DEF) S[k] = DEF[k];
+  var firstRun = true;
+  try {
+    var raw = localStorage.getItem(LSKEY);
+    if (raw) { var o = JSON.parse(raw); for (var k2 in o) if (k2 in DEF) S[k2] = o[k2]; firstRun = false; }
+  } catch (e) { }
 
-function finishLevel(){
-  const L = LEVELS[lvIdx];
-  saveDone(L.id);
-  document.getElementById('heroPlay').innerHTML = bolt('happy');
-  setFeedback('ok', '🎉 Hoàn thành xuất sắc!',
-    'Bạn đã xếp đúng cả ' + L.steps.length + ' bước để làm ra ' + L.goalName + '.');
-  playCorrect();
-  renderActions(true);
-  renderProgress();
-  const b = document.getElementById('goNext');
-  if(b) b.focus();
-}
+  /* Máy đã chơi bản cũ → mang lựa chọn bật/tắt cũ sang, đừng làm bé ngỡ ngàng */
+  if (firstRun) {
+    try {
+      var old = ['tt', 'kq', 'tv', 'k4'], found = false;
+      for (var i = 0; i < old.length; i++) {
+        var m = localStorage.getItem(old[i] + '_music'), s2 = localStorage.getItem(old[i] + '_sound');
+        if (m !== null || s2 !== null) {
+          found = true;
+          if (m !== null) S.musicOn = (m === '1');
+          if (s2 !== null) S.sfxOn = (s2 === '1');
+        }
+      }
+      if (!found) S.musicOn = false;   // máy mới: nhạc tắt sẵn
+    } catch (e) { }
+  }
+  function save() { try { localStorage.setItem(LSKEY, JSON.stringify(S)); } catch (e) { } }
 
-function nextLevel(){
-  if(lvIdx >= LEVELS.length - 1){ endGame(); return; }
-  lvIdx++;
-  openLevel();
-}
+  var DKEY = function (t) { var d = new Date(t || Date.now()); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
 
-function renderProgress(){
-  const done = doneList();
-  document.getElementById('progressLabel').textContent =
-    'Bạn đang ở màn ' + (lvIdx + 1) + ' trong ' + LEVELS.length + ' màn.';
-  document.getElementById('dotsBox').innerHTML = LEVELS.map(function(L, i){
-    const cls = 'dot' + (done.indexOf(L.id) >= 0 ? ' done' : '') + (i === lvIdx ? ' now' : '');
-    return '<span class="' + cls + '" title="Màn ' + (i + 1) + ': ' + L.name + '"></span>';
-  }).join('');
-}
+  /* ── 2. ÁP CÀI ĐẶT LÊN GIAO DIỆN ──────────────────────────────────── */
+  function applyLook() {
+    var b = document.body;
+    b.setAttribute('data-text', S.text);
+    b.setAttribute('data-theme', S.theme);
+    b.setAttribute('data-motion', S.motion);
+  }
 
-function endGame(){
-  document.getElementById('endArt').innerHTML = bolt('happy');
-  document.getElementById('endTitle').textContent = 'Chúc mừng bạn!';
-  document.getElementById('endText').textContent =
-    'Bạn đã xếp đúng thứ tự cho cả ' + LEVELS.length + ' việc. Bạn là một kỹ sư quy trình tuyệt vời!';
-  document.getElementById('endList').innerHTML = LEVELS.map(function(L, i){
-    return '<div>✓ Màn ' + (i + 1) + ' — ' + L.name + ' (' + L.steps.length + ' bước)</div>';
-  }).join('');
-  document.getElementById('endButtons').innerHTML =
-    '<button class="bigbtn" id="again">🔄 Chơi lại từ màn 1</button>';
-  document.getElementById('again').onclick = function(){ lvIdx = 0; openLevel(); };
-  playFinish();
-  show('screenEnd');
-}
+  /* ── 3. ÂM THANH ──────────────────────────────────────────────────── */
+  var BEAT = CFG.beat || 0.38;
+  var ctx = null, master = null, musicGain = null, duckGain = null, sfxGain = null;
+  var musicSrc = null, musicBuf = null, musicPlaying = false, renderP = null;
+  var SFXBUF = {};
 
-/* Trình duyệt chỉ cho phát tiếng sau khi người dùng bấm/chạm — mở tiếng ở lần chạm đầu */
-function unlockAudio(){
-  ensureCtx();
-  if(audioCtx){ try{ audioCtx.resume(); }catch(e){} }
-}
-document.addEventListener('pointerdown', unlockAudio, { once:true });
-document.addEventListener('keydown', unlockAudio, { once:true });
+  var N = {
+    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+    C6: 1046.50, D6: 1174.66, E6: 1318.51
+  };
 
-renderStart();
-show('screenStart');
-</script>
+  function mkGain(v) { var g = ctx.createGain(); g.gain.value = v; return g; }
+  function glide(param, v, tc) {
+    if (!ctx) return; var t = ctx.currentTime;
+    try { if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(t); else { var c = param.value; param.cancelScheduledValues(t); param.setValueAtTime(c, t); } } catch (e) { }
+    param.setTargetAtTime(v, t, tc);
+  }
+  function ensureCtx() {
+    if (ctx) return ctx;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+      master = ctx.createDynamicsCompressor();       // không bao giờ vỡ tiếng
+      master.threshold.value = -16; master.knee.value = 12; master.ratio.value = 3;
+      master.attack.value = 0.01; master.release.value = 0.25;
+      master.connect(ctx.destination);
+      musicGain = mkGain(0); duckGain = mkGain(1); sfxGain = mkGain(S.sfxVol);
+      musicGain.connect(duckGain); duckGain.connect(master); sfxGain.connect(master);
+      prerender();
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+
+  /* bộ tạo âm dùng chung cho cả dựng sẵn lẫn phát trực tiếp */
+  function tone(c, dest, f, at, dur, vol, o) {
+    o = o || {};
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, at);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, at + dur);
+    var a = o.attack || 0.012;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + a);
+    if (o.sustain) { g.gain.setTargetAtTime(vol * 0.75, at + a, dur * 0.4); g.gain.setTargetAtTime(0, at + dur, o.release || 0.25); }
+    else g.gain.setTargetAtTime(0, at + a, Math.max(0.04, dur / 3));
+    osc.connect(g); g.connect(dest);
+    osc.start(at); osc.stop(at + dur + (o.release || 0.3) * 4 + 0.2);
+  }
+  /* chuông gỗ mềm: âm gốc + hai bồi âm nhỏ dần */
+  function bell(c, dest, f, at, vol, dur) {
+    dur = dur || 0.9;
+    tone(c, dest, f, at, dur, vol);
+    tone(c, dest, f * 2, at, dur * 0.5, vol * 0.18);
+    tone(c, dest, f * 3, at, dur * 0.25, vol * 0.05);
+  }
+  function impulse(c, sec) {
+    var len = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, len, c.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    return b;
+  }
+  function renderOC(oc) { return new Promise(function (ok, no) { oc.oncomplete = function (e) { ok(e.renderedBuffer); }; var p = oc.startRendering(); if (p && p.then) p.then(ok, no); }); }
+  var OAC = function () { return window.OfflineAudioContext || window.webkitOfflineAudioContext; };
+
+  var MELODY = CFG.melody || [];
+  var BASS = CFG.bass || [];
+  var LOOP_BEATS = MELODY.reduce(function (s, p) { return s + p[1]; }, 0);
+  var LOOP_LEN = Math.max(1, LOOP_BEATS * BEAT);
+
+  function scheduleLoop(c, dest, t0) {
+    var t = t0;
+    MELODY.forEach(function (p) { if (p[0]) bell(c, dest, N[p[0]], t, 0.30, p[1] * BEAT * 1.6); t += p[1] * BEAT; });
+    t = t0;
+    BASS.forEach(function (p) {
+      if (p[0] && t < t0 + LOOP_LEN) {
+        tone(c, dest, N[p[0]], t, p[1] * BEAT * 0.9, 0.15, { sustain: true, attack: 0.12, release: 0.35 });
+        tone(c, dest, N[p[0]] * 1.5, t, p[1] * BEAT * 0.9, 0.05, { sustain: true, attack: 0.2, release: 0.35 });
+      }
+      t += p[1] * BEAT;
+    });
+  }
+  function renderMusic() {
+    var sr = ctx.sampleRate, L = Math.ceil(sr * LOOP_LEN);
+    var oc = new (OAC())(2, L * 2, sr);
+    var lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+    var dry = oc.createGain(); dry.gain.value = 0.85;
+    var wet = oc.createGain(); wet.gain.value = 0.3;
+    var rv = oc.createConvolver(); rv.buffer = impulse(oc, 1.8);
+    lp.connect(dry); dry.connect(oc.destination); lp.connect(rv); rv.connect(wet); wet.connect(oc.destination);
+    scheduleLoop(oc, lp, 0); scheduleLoop(oc, lp, LOOP_LEN);
+    return renderOC(oc).then(function (full) {
+      /* lấy vòng THỨ HAI, đã có đuôi vang của vòng trước → lặp không nghe thấy mối nối */
+      var buf = ctx.createBuffer(2, L, sr);
+      for (var ch = 0; ch < 2; ch++) buf.getChannelData(ch).set(full.getChannelData(ch).subarray(L, L * 2));
+      return buf;
+    });
+  }
+
+  var PENTA = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'];
+  var SFX = {
+    tap: [0.5, function (c, d, t) { bell(c, d, N.G5, t, 0.16, 0.4); }],
+    move: [0.5, function (c, d, t) { bell(c, d, N.D5, t, 0.12, 0.35); }],
+    yay: [1.6, function (c, d, t) { [['C5', 0], ['E5', .1], ['G5', .2], ['C6', .32]].forEach(function (p) { bell(c, d, N[p[0]], t + p[1], 0.2, 0.9); }); }],
+    soft: [1.0, function (c, d, t) { bell(c, d, N.A4, t, 0.14, 0.5); bell(c, d, N.F4, t + 0.22, 0.13, 0.7); }],
+    pop: [0.5, function (c, d, t) { tone(c, d, 500, t, 0.12, 0.2, { to: 1100 }); bell(c, d, N.C6, t + 0.06, 0.08, 0.3); }],
+    connect: [0.8, function (c, d, t) { bell(c, d, N.C5, t, 0.13, 0.4); bell(c, d, N.G5, t + 0.13, 0.13, 0.5); }],
+    star: [1.2, function (c, d, t) { bell(c, d, N.E5, t, 0.14, 0.5); bell(c, d, N.A5, t + 0.1, 0.12, 0.7); bell(c, d, N.E6, t + 0.2, 0.08, 0.9); }],
+    whoosh: [0.7, function (c, d, t) { tone(c, d, 320, t, 0.4, 0.06, { to: 900, attack: 0.12 }); }],
+    finish: [2.4, function (c, d, t) {
+      [['C5', 0], ['E5', .12], ['G5', .24], ['C6', .36], ['G5', .52], ['C6', .66]].forEach(function (p) { bell(c, d, N[p[0]], t + p[1], 0.18, 1); });
+      bell(c, d, N.E5, t + 0.85, 0.1, 1.4); bell(c, d, N.C6, t + 0.85, 0.12, 1.4);
+    }]
+  };
+  PENTA.forEach(function (p, i) { SFX['block' + i] = [1.0, function (c, d, t) { bell(c, d, N[p], t, 0.2, 0.8); }]; });
+
+  function renderSfx(key) {
+    var sr = ctx.sampleRate, oc = new (OAC())(1, Math.ceil(sr * SFX[key][0]), sr);
+    SFX[key][1](oc, oc.destination, 0.005);
+    return renderOC(oc);
+  }
+  function prerender() {
+    if (renderP) return renderP;
+    renderP = (function () {
+      return renderMusic().then(function (b) { musicBuf = b; }, function () { musicBuf = null; })
+        .then(function () {
+          if (musicPlaying && !musicSrc && musicBuf) playBuf();
+          var keys = Object.keys(SFX), chain = Promise.resolve();
+          keys.forEach(function (key) {
+            chain = chain.then(function () { return renderSfx(key).then(function (b) { SFXBUF[key] = b; }, function () { }); });
+          });
+          return chain;
+        });
+    })();
+    return renderP;
+  }
+  function playBuf() {
+    var s = ctx.createBufferSource(); s.buffer = musicBuf; s.loop = true; s.connect(musicGain);
+    musicGain.gain.setValueAtTime(0, ctx.currentTime);
+    glide(musicGain.gain, S.musicVol * 0.32, 1.2);     // vào rất êm, không giật mình
+    s.start(); musicSrc = s;
+  }
+  function startMusic() {
+    if (!S.musicOn || musicPlaying || !ensureCtx()) return;
+    try { ctx.resume(); } catch (e) { }
+    musicPlaying = true;
+    if (musicBuf && !musicSrc) playBuf();
+  }
+  function stopMusic() {
+    musicPlaying = false;
+    if (!musicSrc) return;
+    var s = musicSrc; musicSrc = null;
+    glide(musicGain.gain, 0, 0.3);
+    setTimeout(function () { try { s.stop(); } catch (e) { } }, 1600);
+  }
+  function duck(ms) {
+    if (!duckGain) return;
+    glide(duckGain.gain, 0.3, 0.08);
+    clearTimeout(duck._t);
+    duck._t = setTimeout(function () { glide(duckGain.gain, 1, 0.5); }, ms || 1400);
+  }
+  function sfx(kind, i) {
+    if (!S.sfxOn || !ensureCtx()) return;
+    var key = kind === 'block' ? 'block' + ((i || 0) % PENTA.length) : kind;
+    if (!SFX[key]) return;
+    if (SFXBUF[key]) { var s = ctx.createBufferSource(); s.buffer = SFXBUF[key]; s.connect(sfxGain); s.start(); }
+    else SFX[key][1](ctx, sfxGain, ctx.currentTime + 0.02);
+    if (key === 'yay' || key === 'finish') duck(key === 'finish' ? 2600 : 1500);
+  }
+
+  /* ── Giọng đọc: chỉ dùng giọng tiếng Việt CÓ SẴN trong máy.
+     Không có thì bỏ qua phần đọc, chữ vẫn hiện đủ — đọc tiếng Việt bằng
+     giọng nước ngoài nghe sai, bé càng khó hiểu. ── */
+  var viVoice = null, viVoices = [];
+  function loadVoices() {
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      viVoices = vs.filter(function (v) { return /^vi\b|^vi-/i.test(v.lang || '') || /vietnam/i.test((v.name || '') + (v.lang || '')); });
+      viVoice = viVoices[0] || null;
+    } catch (e) { viVoice = null; }
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    loadVoices();
+    try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) { }
+  }
+  function speak(text) {
+    if (!S.sfxOn || !S.voiceOn || !viVoice || !('speechSynthesis' in window)) return;
+    try {
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.voice = viVoice; u.lang = viVoice.lang || 'vi-VN';
+      u.rate = S.rate; u.pitch = 1.1; u.volume = Math.max(0.15, S.sfxVol);
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) { }
+  }
+  /* Có tên bé thì thỉnh thoảng gọi tên — tài liệu nhắc nhiều về cá nhân hoá */
+  function withName(s) {
+    if (!S.name) return s;
+    return (Math.random() < 0.45) ? s.replace(/Bạn/, S.name).replace(/bạn/, S.name) : s;
+  }
+
+  /* ── 4. LỚP TƯƠNG THÍCH: giữ nguyên tên hàm game cũ đang gọi ─────── */
+  var CHEERS = CFG.cheers || ['Đúng rồi! Bạn giỏi quá!', 'Chính xác! Tuyệt vời!', 'Đúng rồi! Bạn làm tốt lắm!'];
+  var cheerIdx = 0;
+  function playCorrect() { sfx('yay'); speak(withName(CHEERS[cheerIdx++ % CHEERS.length])); }
+  function playWrong() { sfx('soft'); speak(CFG.wrongSay || 'Chưa đúng rồi.'); }
+  function playFinish() { sfx('finish'); }
+  function playRoundStart() { sfx('connect'); }
+  function playStep(i) { sfx('block', i); }
+  /* note() cũ: một số chỗ trong game gọi thẳng để kêu tiếng nhỏ khi bấm */
+  function note(freq, at, dur, vol, type, dest) {
+    if (!ctx || !freq) return;
+    tone(ctx, dest || sfxGain, freq, at || (ctx.currentTime + 0.02), dur || 0.2, vol || 0.1, { type: type });
+  }
+
+  function setSoundLabel() {
+    var q = function (id) { return document.getElementById(id); };
+    if (q('soundIcon')) q('soundIcon').innerHTML = window.ico ? ico(S.sfxOn ? 'bell' : 'bell-off') : (S.sfxOn ? '🔔' : '🔕');
+    if (q('soundText')) q('soundText').textContent = 'Âm thanh: ' + (S.sfxOn ? 'Bật' : 'Tắt');
+    if (q('musicIcon')) q('musicIcon').innerHTML = window.ico ? ico(S.musicOn ? 'music' : 'music-off') : (S.musicOn ? '🎵' : '🔇');
+    if (q('musicText')) q('musicText').textContent = 'Nhạc: ' + (S.musicOn ? 'Bật' : 'Tắt');
+  }
+  function toggleSound() {
+    S.sfxOn = !S.sfxOn; save(); setSoundLabel();
+    if (S.sfxOn) sfx('tap'); else { try { speechSynthesis.cancel(); } catch (e) { } }
+  }
+  function toggleMusic() {
+    S.musicOn = !S.musicOn; save(); setSoundLabel();
+    if (S.musicOn) startMusic(); else stopMusic();
+  }
+
+  /* ── 5. SỔ SAO — tiến bộ nhìn thấy được, cộng dồn qua nhiều buổi ──── */
+  function addStars(n) {
+    n = Math.max(0, Math.round(n || 0));
+    if (!n) return;
+    S.stars += n;
+    var d = DKEY(); S.days[d] = (S.days[d] || 0) + n;
+    var keys = Object.keys(S.days);
+    if (keys.length > 400) { keys.sort(); keys.slice(0, keys.length - 400).forEach(function (x) { delete S.days[x]; }); }
+    save(); sfx('star'); paintStars();
+  }
+  function starsToday() { return S.days[DKEY()] || 0; }
+  function paintStars() {
+    var el = document.getElementById('kitStars');
+    if (!el) return;
+    el.innerHTML = '<span class="kit-star">⭐</span><b>' + S.stars + '</b>'
+      + '<small>sao đã gom' + (starsToday() ? ' · hôm nay +' + starsToday() : '') + '</small>';
+  }
+
+  /* ── 6. MÀN CÀI ĐẶT ───────────────────────────────────────────────── */
+  var THEMES = [['sky', 'Xanh biển'], ['leaf', 'Xanh lá'], ['sun', 'Vàng nắng'], ['plum', 'Tím nhạt']];
+  function row(label, note, inner) {
+    return '<div class="kit-row"><div class="kit-lab">' + label + (note ? '<small>' + note + '</small>' : '') + '</div><div class="kit-ctl">' + inner + '</div></div>';
+  }
+  function chips(name, cur, items) {
+    return '<div class="kit-chips" role="radiogroup">' + items.map(function (it) {
+      return '<button type="button" role="radio" aria-checked="' + (String(cur) === String(it[0])) + '" class="kit-chip' + (String(cur) === String(it[0]) ? ' on' : '') + '" data-n="' + name + '" data-v="' + it[0] + '">' + it[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function openSettings() {
+    var w = document.getElementById('kitSheet');
+    if (!w) { w = document.createElement('div'); w.id = 'kitSheet'; document.body.appendChild(w); }
+    var qc = CFG.qcount ? row('Số câu mỗi bài', 'Bé mau mệt thì chọn ít câu lại.', chips('qcount', S.qcount || CFG.qcount, [[10, '10 câu'], [15, '15 câu'], [20, '20 câu']])) : '';
+    w.className = 'open';
+    w.innerHTML = '<div class="kit-back" data-close="1"></div><div class="kit-sheet" role="dialog" aria-modal="true" aria-label="Cài đặt">'
+      + '<div class="kit-head"><h2>⚙️ Cài đặt</h2><button type="button" class="kit-x" data-close="1" aria-label="Đóng cài đặt">✕</button></div>'
+      + '<div class="kit-body">'
+      + row('Tên bé', 'Cú sẽ gọi tên bé khi khen.', '<input id="kName" type="text" maxlength="16" placeholder="Ví dụ: Khôi" value="' + String(S.name).replace(/"/g, '&quot;') + '">')
+      + row('Nhạc nền', 'Kéo sang trái cho nhỏ lại.', '<label class="kit-sw"><input id="kMus" type="checkbox"' + (S.musicOn ? ' checked' : '') + '><span></span></label><input id="kMusV" class="kit-range" type="range" min="0" max="100" value="' + Math.round(S.musicVol * 100) + '" aria-label="Âm lượng nhạc nền">')
+      + row('Tiếng trong game', 'Tiếng khen, tiếng bấm.', '<label class="kit-sw"><input id="kSfx" type="checkbox"' + (S.sfxOn ? ' checked' : '') + '><span></span></label><input id="kSfxV" class="kit-range" type="range" min="0" max="100" value="' + Math.round(S.sfxVol * 100) + '" aria-label="Âm lượng tiếng trong game">')
+      + row('Giọng đọc', viVoice ? 'Máy này có giọng tiếng Việt.' : 'Máy này chưa có giọng tiếng Việt — chữ vẫn hiện đủ.', '<label class="kit-sw"><input id="kVoice" type="checkbox"' + (S.voiceOn ? ' checked' : '') + (viVoice ? '' : ' disabled') + '><span></span></label>'
+        + chips('rate', S.rate, [[0.8, 'Chậm'], [0.9, 'Vừa'], [1, 'Nhanh']]))
+      + row('Cỡ chữ', '', chips('text', S.text, [['md', 'Vừa'], ['lg', 'Lớn'], ['xl', 'Rất lớn']]))
+      + row('Chuyển động', 'Bé nhạy cảm thì chọn Tắt.', chips('motion', S.motion, [['gentle', 'Nhẹ'], ['off', 'Tắt']]))
+      + row('Màu chủ đề', '', chips('theme', S.theme, THEMES.map(function (t) { return [t[0], '<i class="kit-sw-' + t[0] + '"></i>' + t[1]]; })))
+      + qc
+      + '<div class="kit-row"><div class="kit-lab">Sổ sao<small>Sao gom được qua tất cả các buổi chơi.</small></div><div class="kit-ctl"><b class="kit-big">⭐ ' + S.stars + '</b><button type="button" class="kit-mini" id="kReset">Đặt lại</button></div></div>'
+      + '</div><div class="kit-foot"><button type="button" class="kit-done" data-close="1">Xong</button></div></div>';
+
+    w.onclick = function (e) {
+      if (e.target.getAttribute && e.target.getAttribute('data-close')) closeSettings();
+      var c = e.target.closest ? e.target.closest('.kit-chip') : null;
+      if (c) {
+        var n = c.getAttribute('data-n'), v = c.getAttribute('data-v');
+        S[n] = (n === 'rate' || n === 'qcount') ? +v : v;
+        save(); applyLook(); openSettings();
+        if (n === 'qcount' && CFG.onQCount) CFG.onQCount(S.qcount);
+        sfx('tap');
+      }
+    };
+    var g = function (id) { return document.getElementById(id); };
+    g('kName').oninput = function () { S.name = this.value.trim(); save(); };
+    g('kMus').onchange = function () { S.musicOn = this.checked; save(); setSoundLabel(); if (S.musicOn) startMusic(); else stopMusic(); };
+    g('kMusV').oninput = function () {
+      S.musicVol = this.value / 100; save();
+      if (musicGain && musicPlaying) glide(musicGain.gain, S.musicVol * 0.32, 0.1);
+    };
+    g('kSfx').onchange = function () { S.sfxOn = this.checked; save(); setSoundLabel(); if (S.sfxOn) sfx('tap'); };
+    g('kSfxV').oninput = function () { S.sfxVol = this.value / 100; save(); if (sfxGain) glide(sfxGain.gain, S.sfxVol, 0.05); };
+    g('kSfxV').onchange = function () { sfx('tap'); };
+    var armed = false;
+    g('kReset').onclick = function () {
+      if (!armed) { armed = true; this.textContent = 'Bấm lần nữa'; return; }
+      S.stars = 0; S.days = {}; save(); paintStars(); openSettings();
+    };
+  }
+  function closeSettings() {
+    var w = document.getElementById('kitSheet');
+    if (w) { w.className = ''; w.innerHTML = ''; }
+  }
+
+  /* ── 7. GẮN VÀO TRANG ─────────────────────────────────────────────── */
+  function mount() {
+    applyLook();
+    var bar = document.querySelector('.topbar');
+    if (bar && !document.getElementById('kitGear')) {
+      var b = document.createElement('button');
+      b.className = 'iconbtn'; b.id = 'kitGear'; b.type = 'button';
+      b.setAttribute('aria-label', 'Mở cài đặt');
+      b.innerHTML = (window.ico ? ico('settings') : '<span>⚙️</span>') + '<span class="lbl">Cài đặt</span>';
+      b.onclick = function () { ensureCtx(); openSettings(); };
+      bar.appendChild(b);
+    }
+    /* sổ sao trên màn hình đầu */
+    var home = document.getElementById('screenStart') || document.getElementById('screenHome');
+    if (home && !document.getElementById('kitStars')) {
+      var s = document.createElement('div');
+      s.id = 'kitStars'; s.className = 'kit-stars';
+      home.insertBefore(s, home.firstChild);
+    }
+    paintStars();
+    setSoundLabel();
+    if (S.musicOn) startMusic();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+
+  /* trình duyệt chỉ cho phát tiếng sau khi người dùng chạm — mở ở lần chạm đầu */
+  function unlock() { ensureCtx(); if (ctx) { try { ctx.resume(); } catch (e) { } } if (S.musicOn) startMusic(); }
+  document.addEventListener('pointerdown', unlock, { once: true });
+  document.addEventListener('keydown', unlock, { once: true });
+
+  /* ── 8. XUẤT RA NGOÀI (giữ đúng tên cũ để code game chạy nguyên) ──── */
+  window.KIT = { S: S, save: save, sfx: sfx, addStars: addStars, stars: function () { return S.stars; }, open: openSettings, qcount: function (d) { return S.qcount || d; } };
+  window.N = N;
+  window.ensureCtx = ensureCtx; window.note = note; window.tone = tone; window.bell = bell;
+  window.startMusic = startMusic; window.stopMusic = stopMusic; window.duck = duck;
+  window.speak = speak; window.loadVoices = loadVoices;
+  window.playCorrect = playCorrect; window.playWrong = playWrong; window.playFinish = playFinish;
+  window.playRoundStart = playRoundStart; window.playStep = playStep;
+  window.toggleMusic = toggleMusic; window.toggleSound = toggleSound; window.setSoundLabel = setSoundLabel;
+  Object.defineProperty(window, 'sfxOn', { get: function () { return S.sfxOn; }, set: function (v) { S.sfxOn = v; save(); } });
+  Object.defineProperty(window, 'musicOn', { get: function () { return S.musicOn; }, set: function (v) { S.musicOn = v; save(); } });
+  Object.defineProperty(window, 'audioCtx', { get: function () { return ctx; } });
+})();
+
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       4. TRẠNG THÁI VÀ XÁO TRỘN
+       ═══════════════════════════════════════════════════════════════════════ */
+    let lvIdx = 0;          // đang ở màn thứ mấy
+    let order = [];         // thứ tự các thẻ đang hiện: order[vị trí] = số thứ tự ĐÚNG của bước
+    let locked = false;     // đã xếp đúng → khoá thẻ, không kéo được nữa
+    let tries = 0;          // số lần bấm Kiểm tra ở màn này (chỉ để quyết định mức gợi ý)
+    let animating = false;  // đang chạy đoạn lắp ráp
+
+    const reduceMotion = (function () {
+      try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    })();
+
+    function shuffle(a) {
+      const r = a.slice();
+      for (let i = r.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = r[i]; r[i] = r[j]; r[j] = t;
+      }
+      return r;
+    }
+    /* Xáo trộn nhưng KHÔNG được ra sẵn đáp án, và không được "gần đúng hết"
+       (không quá nửa số thẻ tình cờ nằm đúng chỗ) — để bé thật sự phải suy nghĩ. */
+    function shuffleSteps(n) {
+      const base = []; for (let i = 0; i < n; i++) base.push(i);
+      const maxAlready = Math.floor(n / 2);
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const s = shuffle(base);
+        let same = 0;
+        for (let i = 0; i < n; i++) if (s[i] === i) same++;
+        if (same === 0 || (same > 0 && same <= maxAlready)) return s;
+      }
+      // Bảo hiểm: đẩy vòng 1 bước → chắc chắn không thẻ nào đúng chỗ
+      return base.map(function (_, i) { return (i + 1) % n; });
+    }
+
+    function saveDone(id) {
+      try {
+        const d = JSON.parse(localStorage.getItem('kq_done') || '[]');
+        if (d.indexOf(id) < 0) { d.push(id); localStorage.setItem('kq_done', JSON.stringify(d)); }
+      } catch (e) { }
+    }
+    function doneList() {
+      try { const d = JSON.parse(localStorage.getItem('kq_done') || '[]'); return Array.isArray(d) ? d : []; }
+      catch (e) { return []; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       5. MÀN HÌNH
+       ═══════════════════════════════════════════════════════════════════════ */
+    function show(id) {
+      ['screenStart', 'screenPlay', 'screenEnd'].forEach(function (s) {
+        document.getElementById(s).classList.toggle('hide', s !== id);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function renderStart() {
+      document.getElementById('heroStart').innerHTML = bolt('think');
+      const done = doneList();
+      document.getElementById('coversBox').innerHTML = LEVELS.map(function (L, i) {
+        const ok = done.indexOf(L.id) >= 0;
+        return '<div class="cover' + (ok ? ' done' : '') + '">'
+          + ART[L.theme](L.steps.length, L.steps.length)
+          + '<span class="lv">MÀN ' + (i + 1) + ' · ' + L.steps.length + ' BƯỚC</span>'
+          + '<b>' + L.name + (ok ? ' ✓' : '') + '</b></div>';
+      }).join('');
+      const n = done.length;
+      document.getElementById('startHint').textContent = n === 0
+        ? 'Có 6 màn, mỗi màn nhiều bước hơn màn trước: 3 → 4 → 5 → 6 → 7 → 8 bước.'
+        : 'Bạn đã hoàn thành ' + n + '/' + LEVELS.length + ' màn.';
+    }
+
+    function startGame() {
+      ensureCtx();
+      if (audioCtx) { try { audioCtx.resume(); } catch (e) { } }
+      startMusic();
+      lvIdx = 0;
+      openLevel();
+    }
+
+    function openLevel() {
+      const L = LEVELS[lvIdx];
+      locked = false; tries = 0; animating = false;
+      order = shuffleSteps(L.steps.length);
+
+      document.getElementById('lvTag').textContent = 'Màn ' + (lvIdx + 1) + '/' + LEVELS.length + ' · ' + L.name;
+      document.getElementById('stepTag').textContent = L.steps.length + ' bước';
+      document.getElementById('heroPlay').innerHTML = bolt('think');
+      document.getElementById('missionText').textContent = L.mission;
+      document.getElementById('missionHow').textContent = 'Kéo thẻ để đổi chỗ, hoặc bấm ▲ ▼ ở bên phải thẻ. Xếp xong thì bấm “Kiểm tra”.';
+
+      document.getElementById('picGoal').innerHTML = ART[L.theme](L.steps.length, L.steps.length);
+      document.getElementById('capGoal').textContent = 'Đây là ' + L.goalName + ' khi làm xong.';
+      setBuild(0);
+
+      renderSteps();
+      renderActions(false);
+      hideFeedback();
+      renderProgress();
+      show('screenPlay');
+    }
+
+    function setBuild(n) {
+      const L = LEVELS[lvIdx];
+      document.getElementById('picBuild').innerHTML = ART[L.theme](n, L.steps.length);
+      document.getElementById('capBuild').textContent = n === 0
+        ? 'Chưa bắt đầu. Bạn xếp thứ tự trước nhé.'
+        : 'Bước ' + n + '/' + L.steps.length + ': ' + L.steps[n - 1];
+    }
+
+    function renderSteps() {
+      const L = LEVELS[lvIdx];
+      const box = document.getElementById('stepsBox');
+      box.innerHTML = order.map(function (s, pos) {
+        return '<div class="step" data-s="' + s + '">'
+          + '<span class="num">' + (pos + 1) + '</span>'
+          + '<span class="txt">' + L.steps[s] + '</span>'
+          + '<span class="grip" aria-hidden="true">⋮⋮</span>'
+          + '<span class="arrows">'
+          + '<button type="button" aria-label="Chuyển bước này lên trên" title="Lên trên">▲</button>'
+          + '<button type="button" aria-label="Chuyển bước này xuống dưới" title="Xuống dưới">▼</button>'
+          + '</span></div>';
+      }).join('');
+      wireSteps();
+    }
+
+    /* Gắn sự kiện cho các thẻ: kéo-thả (chuột + cảm ứng) và hai nút ▲ ▼ */
+    function wireSteps() {
+      const box = document.getElementById('stepsBox');
+      const cards = Array.prototype.slice.call(box.querySelectorAll('.step'));
+      cards.forEach(function (card, pos) {
+        const btns = card.querySelectorAll('.arrows button');
+        btns[0].disabled = (pos === 0);
+        btns[1].disabled = (pos === cards.length - 1);
+        btns[0].onclick = function (e) { e.stopPropagation(); moveCard(pos, -1); };
+        btns[1].onclick = function (e) { e.stopPropagation(); moveCard(pos, 1); };
+        card.addEventListener('pointerdown', onDragStart);
+      });
+      refreshNums();
+    }
+
+    function moveCard(pos, dir) {
+      if (locked || animating) return;
+      const to = pos + dir;
+      if (to < 0 || to >= order.length) return;
+      const t = order[pos]; order[pos] = order[to]; order[to] = t;
+      clearMarks();
+      renderSteps();
+      // giữ tiêu điểm ở đúng nút vừa bấm → bé bấm liên tiếp được, không phải tìm lại
+      const cards = document.getElementById('stepsBox').querySelectorAll('.step');
+      const btn = cards[to] && cards[to].querySelectorAll('.arrows button')[dir < 0 ? 0 : 1];
+      if (btn && !btn.disabled) btn.focus();
+      if (sfxOn && ensureCtx()) note(N.D5, audioCtx.currentTime + 0.01, 0.11, 0.06, 'sine');
+    }
+
+    function refreshNums() {
+      const cards = document.getElementById('stepsBox').querySelectorAll('.step');
+      for (let i = 0; i < cards.length; i++) cards[i].querySelector('.num').textContent = (i + 1);
+    }
+
+    /* ── Kéo-thả bằng Pointer Events: chạy được trên cả chuột, cảm ứng và bút ──
+       Cách làm: thẻ đang kéo được "nhấc" lên bằng transform theo ngón tay; khi tâm
+       thẻ vượt qua tâm thẻ bên cạnh thì đổi chỗ ngay trong danh sách, rồi chỉnh lại
+       mốc tính để thẻ vẫn nằm đúng dưới ngón tay (không bị nhảy giật). */
+    let drag = null;
+
+    function layoutTop(el) {                 // vị trí thật của thẻ, bỏ qua transform
+      const keep = el.style.transform;
+      el.style.transform = 'none';
+      const y = el.getBoundingClientRect().top;
+      el.style.transform = keep;
+      return y;
+    }
+
+    function onDragStart(e) {
+      if (locked || animating || drag) return;
+      if (e.target.closest('.arrows')) return;                 // bấm ▲▼ thì không kéo
+      if (e.pointerType === 'mouse' && e.button !== 0) return; // chỉ chuột trái
+      const card = e.currentTarget;
+      drag = { card: card, startY: e.clientY, id: e.pointerId, moved: false };
+      card.classList.add('dragging');
+      try { card.setPointerCapture(e.pointerId); } catch (err) { }
+      card.addEventListener('pointermove', onDragMove);
+      card.addEventListener('pointerup', onDragEnd);
+      card.addEventListener('pointercancel', onDragEnd);
+      clearMarks();
+    }
+
+    function onDragMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      e.preventDefault();
+      const card = drag.card;
+      const box = document.getElementById('stepsBox');
+      let dy = e.clientY - drag.startY;
+      if (Math.abs(dy) > 3) drag.moved = true;
+      card.style.transform = 'translateY(' + dy + 'px)';
+
+      const baseTop = layoutTop(card);
+      const h = card.getBoundingClientRect().height;
+      const myMid = baseTop + dy + h / 2;
+      const sibs = Array.prototype.slice.call(box.querySelectorAll('.step')).filter(function (c) { return c !== card; });
+      for (let i = 0; i < sibs.length; i++) {
+        const o = sibs[i];
+        const r = o.getBoundingClientRect();
+        // Ngưỡng đổi chỗ đặt ở 35% chiều cao thẻ bên cạnh, KHÔNG phải ở giữa thẻ:
+        // bé chỉ cần kéo hơn một phần ba thẻ là đổi được chỗ, thay vì phải kéo trọn
+        // một chiều cao thẻ. Nhẹ tay hơn hẳn cho bé khó điều khiển vận động.
+        const cardIsBefore = !!(card.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const line = cardIsBefore ? (r.top + r.height * 0.35) : (r.bottom - r.height * 0.35);
+        let swapped = false;
+        if (cardIsBefore && myMid > line) { box.insertBefore(o, card); swapped = true; }
+        else if (!cardIsBefore && myMid < line) { box.insertBefore(card, o); swapped = true; }
+        if (swapped) {
+          const nb = layoutTop(card);
+          drag.startY += (nb - baseTop);                       // giữ thẻ nằm đúng dưới ngón tay
+          card.style.transform = 'translateY(' + (e.clientY - drag.startY) + 'px)';
+          refreshNums();
+          if (sfxOn && ensureCtx()) note(N.G4, audioCtx.currentTime + 0.01, 0.09, 0.05, 'sine');
+          break;
+        }
+      }
+    }
+
+    function onDragEnd(e) {
+      if (!drag) return;
+      const card = drag.card;
+      card.removeEventListener('pointermove', onDragMove);
+      card.removeEventListener('pointerup', onDragEnd);
+      card.removeEventListener('pointercancel', onDragEnd);
+      try { card.releasePointerCapture(drag.id); } catch (err) { }
+      card.style.transform = '';
+      card.classList.remove('dragging');
+      drag = null;
+      // đọc lại thứ tự từ giao diện về dữ liệu
+      const cards = document.getElementById('stepsBox').querySelectorAll('.step');
+      order = Array.prototype.map.call(cards, function (c) { return parseInt(c.getAttribute('data-s'), 10); });
+      renderSteps();
+    }
+
+    function renderActions(solved) {
+      const box = document.getElementById('actionsBox');
+      if (solved) {
+        const last = (lvIdx >= LEVELS.length - 1);
+        box.innerHTML = '<button class="nextbtn" id="goNext">'
+          + (last ? '🎉 Xem kết quả' : 'Màn tiếp theo →') + '</button>';
+        document.getElementById('goNext').onclick = nextLevel;
+      } else {
+        box.innerHTML = '<button class="checkbtn" id="doCheck">✓ Kiểm tra</button>'
+          + '<button class="ghostbtn" id="doReshuffle">🔄 Xếp lại từ đầu</button>';
+        document.getElementById('doCheck').onclick = check;
+        document.getElementById('doReshuffle').onclick = reshuffle;
+      }
+    }
+
+    function reshuffle() {
+      if (locked || animating) return;
+      order = shuffleSteps(LEVELS[lvIdx].steps.length);
+      clearMarks();
+      renderSteps();
+      hideFeedback();
+      setBuild(0);
+      if (sfxOn && ensureCtx()) note(N.C5, audioCtx.currentTime + 0.01, 0.14, 0.07, 'sine');
+    }
+
+    function clearMarks() {
+      const cards = document.getElementById('stepsBox').querySelectorAll('.step');
+      for (let i = 0; i < cards.length; i++) cards[i].classList.remove('bad', 'shake', 'good');
+    }
+    function hideFeedback() {
+      const f = document.getElementById('feedbackBox');
+      f.className = 'feedback hide';
+      f.innerHTML = '';
+    }
+    function setFeedback(kind, main, sub) {
+      const f = document.getElementById('feedbackBox');
+      f.className = 'feedback ' + kind;
+      f.innerHTML = main + (sub ? '<span class="sub">' + sub + '</span>' : '');
+    }
+
+    /* ── KIỂM TRA ─────────────────────────────────────────────────────────── */
+    function check() {
+      if (locked || animating) return;
+      const L = LEVELS[lvIdx];
+      const cards = document.getElementById('stepsBox').querySelectorAll('.step');
+      clearMarks();
+
+      let okCount = 0, firstWrong = -1;
+      for (let i = 0; i < order.length; i++) {
+        if (order[i] === i) { okCount++; }
+        else if (firstWrong < 0) { firstWrong = i; }
+      }
+
+      if (okCount === order.length) {        // ─── ĐÚNG HẾT ───
+        locked = true;
+        for (let i = 0; i < cards.length; i++) cards[i].classList.add('good', 'locked');
+        runAssembly();
+        return;
+      }
+
+      // ─── CHƯA ĐÚNG ─── thẻ nằm sai chỗ: rung nhẹ + viền đỏ
+      tries++;
+      for (let i = 0; i < cards.length; i++) {
+        if (order[i] !== i) {
+          cards[i].classList.add('bad');
+          if (!reduceMotion) {
+            cards[i].classList.remove('shake');
+            void cards[i].offsetWidth;      // ép trình duyệt chạy lại hiệu ứng
+            cards[i].classList.add('shake');
+          }
+        }
+      }
+      playWrong();
+      const sub = 'Bạn đã đặt đúng ' + okCount + '/' + order.length + ' bước.'
+        + (tries >= 2 && firstWrong >= 0
+          ? ' 💡 Bước thứ ' + (firstWrong + 1) + ' phải là: “' + L.steps[firstWrong] + '”'
+          : '')
+        + (tries >= 3 ? ' 💡 ' + L.tip : '');
+      setFeedback('no', 'Có vẻ sai rồi. Hãy thử lại xem bước nào cần làm trước nhé!', sub);
+      document.getElementById('heroPlay').innerHTML = bolt('think');
+    }
+
+    /* ── Đoạn lắp ráp khi xếp đúng: hiện dần từng bước ───────────────────────
+       ⚠ setTimeout ở đây CHỈ để hiện hình lần lượt cho bé xem, KHÔNG phải đếm ngược,
+       không giới hạn thời gian chơi. Máy bật "giảm chuyển động" thì hiện luôn kết quả. */
+    function runAssembly() {
+      const L = LEVELS[lvIdx];
+      const total = L.steps.length;
+      setFeedback('tip', '🔧 Đang lắp theo đúng thứ tự bạn xếp…', '');
+      if (reduceMotion) {
+        setBuild(total);
+        finishLevel();
+        return;
+      }
+      animating = true;
+      let s = 0;
+      const tick = function () {
+        s++;
+        setBuild(s);
+        playStep(s - 1);
+        const cards = document.getElementById('stepsBox').querySelectorAll('.step');
+        for (let i = 0; i < cards.length; i++) cards[i].style.opacity = (i < s ? '1' : '0.45');
+        if (s < total) setTimeout(tick, 750);
+        else setTimeout(function () {
+          const cs = document.getElementById('stepsBox').querySelectorAll('.step');
+          for (let i = 0; i < cs.length; i++) cs[i].style.opacity = '1';
+          animating = false;
+          finishLevel();
+        }, 700);
+      };
+      setTimeout(tick, 350);
+    }
+
+    function finishLevel() {
+      const L = LEVELS[lvIdx];
+      saveDone(L.id);
+      document.getElementById('heroPlay').innerHTML = bolt('happy');
+      setFeedback('ok', '🎉 Hoàn thành xuất sắc!',
+        'Bạn đã xếp đúng cả ' + L.steps.length + ' bước để làm ra ' + L.goalName + '.');
+      playCorrect();
+      renderActions(true);
+      renderProgress();
+      const b = document.getElementById('goNext');
+      if (b) b.focus();
+    }
+
+    function nextLevel() {
+      if (lvIdx >= LEVELS.length - 1) { endGame(); return; }
+      lvIdx++;
+      openLevel();
+    }
+
+    function renderProgress() {
+      const done = doneList();
+      document.getElementById('progressLabel').textContent =
+        'Bạn đang ở màn ' + (lvIdx + 1) + ' trong ' + LEVELS.length + ' màn.';
+      document.getElementById('dotsBox').innerHTML = LEVELS.map(function (L, i) {
+        const cls = 'dot' + (done.indexOf(L.id) >= 0 ? ' done' : '') + (i === lvIdx ? ' now' : '');
+        return '<span class="' + cls + '" title="Màn ' + (i + 1) + ': ' + L.name + '"></span>';
+      }).join('');
+    }
+
+    function endGame() {
+      KIT.addStars(2);   /* sao cộng dồn qua mọi buổi chơi */
+      document.getElementById('endArt').innerHTML = bolt('happy');
+      document.getElementById('endTitle').textContent = 'Chúc mừng bạn!';
+      document.getElementById('endText').textContent =
+        'Bạn đã xếp đúng thứ tự cho cả ' + LEVELS.length + ' việc. Bạn là một kỹ sư quy trình tuyệt vời!';
+      document.getElementById('endList').innerHTML = LEVELS.map(function (L, i) {
+        return '<div>✓ Màn ' + (i + 1) + ' — ' + L.name + ' (' + L.steps.length + ' bước)</div>';
+      }).join('');
+      document.getElementById('endButtons').innerHTML =
+        '<button class="bigbtn" id="again">🔄 Chơi lại từ màn 1</button>';
+      document.getElementById('again').onclick = function () { lvIdx = 0; openLevel(); };
+      playFinish();
+      show('screenEnd');
+    }
+
+    /* Trình duyệt chỉ cho phát tiếng sau khi người dùng bấm/chạm — mở tiếng ở lần chạm đầu */
+    function unlockAudio() {
+      ensureCtx();
+      if (audioCtx) { try { audioCtx.resume(); } catch (e) { } }
+    }
+    document.addEventListener('pointerdown', unlockAudio, { once: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+
+    (function paintIcons() {
+      const e = document.getElementById('hIco');
+      if (e) e.innerHTML = ico('wrench', 22);
+      if (window.setSoundLabel) setSoundLabel();
+    })();
+
+    renderStart();
+    show('screenStart');
+  </script>
 </body>
+
 </html>
