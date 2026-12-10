@@ -1793,12 +1793,15 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
-      /* 'auto' chứ KHÔNG phải 'playback'. Trên iPhone/iPad, 'playback' khoá
-         đường tiếng lại không cho trộn với nguồn khác — mà giọng đọc cũng là
-         một nguồn, nên cứ mỗi câu khen là nhạc nền bị cắt và không sống lại.
-         Đổi lại nếu gạt nút im lặng mà muốn game vẫn kêu thì sửa về 'playback',
-         phần canh chừng bên dưới vẫn cứu được nhạc. */
-      try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { }
+      /* ╔═ MỘT DÒNG DUY NHẤT QUYẾT ĐỊNH CHUYỆN CÓ TIẾNG HAY KHÔNG ═══════╗
+         'playback'  → iPad/iPhone đang ở chế độ im lặng thì game VẪN KÊU.
+                       Đây là lựa chọn đúng cho máy của bé. Đổi lại, giọng
+                       đọc sẽ cắt ngang nhạc nền — phần canh chừng bên dưới
+                       lo việc nối nhạc lại.
+         'auto'      → trộn tiếng được với app khác, NHƯNG nút im lặng sẽ
+                       tắt sạch tiếng game. Đã thử và bị mất tiếng trên iPad.
+         ╚════════════════════════════════════════════════════════════════╝ */
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
       master = ctx.createDynamicsCompressor();       // không bao giờ vỡ tiếng
       master.threshold.value = -16; master.knee.value = 12; master.ratio.value = 3;
       master.attack.value = 0.01; master.release.value = 0.25;
@@ -1912,11 +1915,11 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
     })();
     return renderP;
   }
-  function playBuf(off) {
+  function playBuf(off, fade) {
     var s = ctx.createBufferSource(); s.buffer = musicBuf; s.loop = true; s.connect(musicGain);
     musicOff = off || 0; musicT0 = ctx.currentTime;
     musicGain.gain.setValueAtTime(0, ctx.currentTime);
-    glide(musicGain.gain, S.musicVol * 0.32, 1.2);     // vào rất êm, không giật mình
+    glide(musicGain.gain, S.musicVol * 0.32, fade || 1.2);   // lần đầu vào êm; nối lại thì nhanh cho đỡ hụt
     s.onended = function () {            // bị máy cắt ngang chứ không phải mình tắt
       if (musicSrc !== s) return;        // mình tự tắt thì stopMusic đã xoá musicSrc rồi
       musicSrc = null;
@@ -1939,7 +1942,7 @@ button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
   function keepAlive() {
     if (!ctx) return;
     if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) { } }
-    if (musicPlaying && !musicSrc && musicBuf && ctx.state === 'running') playBuf(musicPos());
+    if (musicPlaying && !musicSrc && musicBuf && ctx.state === 'running') playBuf(musicPos(), 0.35);
   }
   function watchAudio(on) {
     clearInterval(wdog); wdog = 0;
