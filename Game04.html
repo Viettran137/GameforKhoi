@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6EE">
+  <meta name="description" content="Mot ngay cua em - lich trong ngay, viec theo tung buoc, dong ho va tien, binh tinh va cho doi. Game hoc tap cho be, chay ngoai tuyen.">
+  <title>Một ngày của em</title>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════════
+   MỘT NGÀY CỦA EM — Game 04
+   Gộp bốn phần mà bốn game kia còn thiếu:
+     1. LỊCH MỘT NGÀY — đi học · đi chơi · cuối tuần · lễ Tết.
+        Mỗi chế độ đi theo một CÁCH KHÁC NHAU, để bé vừa nhớ trình tự
+        vừa tập chấp nhận khi lịch đổi.
+     2. VIỆC THEO TỪNG BƯỚC — đánh răng, rửa tay, chuẩn bị cặp sách…
+        Vừa sắp đúng thứ tự, vừa có bản "làm thật" từng bước một.
+     3. ĐỒNG HỒ & TIỀN — xem giờ, đặt kim, đọc tờ tiền, gom cho đủ, đi mua.
+     4. BÌNH TĨNH & CHỜ — thở, bảng cảm xúc, đồng hồ chờ, chơi theo lượt.
+
+   Giữ nguyên mọi nguyên tắc của bốn game trước:
+   • MỘT file duy nhất, chạy offline, không gọi ra ngoài một lần nào
+   • Màu dịu, không nhấp nháy · KHÔNG tính giờ, không đếm ngược khi làm bài
+   • Dùng chung cài đặt và sổ sao với Game 01·02·03·05 (một khoá lưu)
+   • Nút to tối thiểu 44px, chữ đổi được cỡ, chuyển động tắt được
+   ═══════════════════════════════════════════════════════════════════ */
+    :root {
+      --bg: #FBF6EE;
+      --card: #FFFFFF;
+      --ink: #2E3D50;
+      --ink2: #5B6B80;
+      --ink3: #8A99AC;
+      --line: #E6DFD3;
+      --accent: #4B7BA8;
+      --accent-soft: #E8F0F7;
+      --accent-d: #3B6389;
+      --ok: #5B9E7E;
+      --ok-soft: #E6F2EC;
+      --hint: #C98A3C;
+      --hint-soft: #FBF0DF;
+      --warn: #CE5540;
+      --warn-soft: #FBEBE8;
+      --radius: 18px;
+      --shadow: 0 2px 10px rgba(46, 61, 80, .07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    html, body { height: 100% }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 19px;
+      line-height: 1.75;
+      letter-spacing: .2px;
+      -webkit-font-smoothing: antialiased;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wrap { width: 100%; max-width: 1080px; margin: auto }
+
+    button { font-family: inherit; font-size: inherit; cursor: pointer; border: none; background: none; color: inherit }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+    .hide { display: none !important }
+
+    /* ── Thanh trên: vị trí CỐ ĐỊNH ở mọi màn hình ── */
+    .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap }
+    .topbar h1 { font-size: 20px; font-weight: 800; letter-spacing: .3px; flex: 1; min-width: 170px; display: flex; align-items: center; gap: 9px }
+
+    .iconbtn {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 999px;
+      padding: 8px 16px; font-size: 15px; font-weight: 700; color: var(--ink2);
+      box-shadow: var(--shadow);
+    }
+    .iconbtn:hover { border-color: var(--accent); color: var(--accent) }
+
+    .card { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+
+    .bigbtn {
+      background: var(--accent); color: #fff; font-size: 22px; font-weight: 800;
+      padding: 17px 44px; border-radius: 999px; box-shadow: 0 4px 0 var(--accent-d);
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .bigbtn:hover { background: #3F6B94 }
+    .bigbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-d) }
+
+    .ghostbtn {
+      border: 2px solid var(--line); border-radius: 999px; background: var(--card);
+      padding: 11px 22px; font-weight: 700; font-size: 16px; color: var(--ink2);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .ghostbtn:hover { border-color: var(--accent); color: var(--accent) }
+    .ghostbtn.on { background: var(--accent); border-color: var(--accent); color: #fff }
+
+    .lu { display: block; flex: none }
+
+    /* ── Màn hình đầu: bốn phần ── */
+    .start { text-align: center; padding: 34px 26px }
+    .start h2 { font-size: 32px; font-weight: 800; margin: 14px 0 8px; letter-spacing: .3px }
+    .start p { color: var(--ink2); max-width: 580px; margin: 0 auto 6px }
+    .hero { max-width: 210px; margin: 0 auto }
+    .hero svg { width: 100%; height: auto; display: block }
+
+    .hubgrid {
+      display: grid; gap: 14px; margin-top: 26px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      text-align: left;
+    }
+    @media (max-width:680px) { .hubgrid { grid-template-columns: 1fr } }
+    .hubcard {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: #FDFBF7; border: 2px solid var(--line); border-radius: 16px;
+      padding: 18px 18px 16px; min-height: 44px; text-align: left;
+    }
+    .hubcard:hover { border-color: var(--accent); background: var(--accent-soft) }
+    .hubcard .hi {
+      width: 52px; height: 52px; border-radius: 15px; flex: none;
+      display: grid; place-items: center; color: #fff; background: var(--accent);
+      box-shadow: 0 2px 6px rgba(46, 61, 80, .16);
+    }
+    .hubcard b { display: block; font-size: 19px; font-weight: 800; line-height: 1.4 }
+    .hubcard small { display: block; color: var(--ink2); font-size: 15px; font-weight: 600; line-height: 1.55 }
+    .hubcard.c2 .hi { background: #5B9E7E } .hubcard.c2:hover { border-color: #5B9E7E; background: var(--ok-soft) }
+    .hubcard.c3 .hi { background: #C08A3C } .hubcard.c3:hover { border-color: #C08A3C; background: var(--hint-soft) }
+    .hubcard.c4 .hi { background: #7E6BA8 } .hubcard.c4:hover { border-color: #7E6BA8; background: #F1EDF8 }
+
+    .calmnote {
+      display: flex; gap: 11px; align-items: flex-start; margin-top: 22px;
+      background: var(--accent-soft); color: var(--accent); border-radius: 14px;
+      padding: 12px 20px; font-size: 16px; line-height: 1.6; font-weight: 600; text-align: left;
+    }
+
+    /* ── Đầu mỗi phần ── */
+    .secthead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px }
+    .secthead h2 { font-size: 25px; font-weight: 800; flex: 1; min-width: 170px; display: flex; align-items: center; gap: 10px }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px }
+    .tab {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+      border: 2px solid var(--line); border-radius: 999px; background: var(--card);
+      padding: 9px 18px; font-weight: 700; font-size: 16px; color: var(--ink2); box-shadow: var(--shadow);
+    }
+    .tab:hover { border-color: var(--accent); color: var(--accent) }
+    .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-d) }
+
+    .note {
+      background: var(--hint-soft); border: 2px solid #F0DCBC; border-radius: 14px;
+      padding: 13px 18px; font-size: 16px; line-height: 1.65; color: #8A5E22; font-weight: 600;
+      display: flex; gap: 11px; align-items: flex-start; margin-bottom: 16px;
+    }
+    .note .lu { margin-top: 4px; color: #C08A3C }
+
+    .prog { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 4px 0 18px }
+    .prog i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .35s ease }
+    .progtxt { font-size: 15.5px; font-weight: 700; color: var(--ink3); margin-bottom: 4px }
+
+    .fb {
+      border-radius: 14px; padding: 14px 18px; font-weight: 700; font-size: 17px;
+      line-height: 1.6; display: flex; gap: 11px; align-items: flex-start; margin-top: 16px;
+    }
+    .fb.ok { background: var(--ok-soft); color: #3E7A5E; border: 2px solid #CBE4D7 }
+    .fb.no { background: var(--warn-soft); color: #A8402E; border: 2px solid #F2D2CB }
+    .fb .lu { margin-top: 4px; flex: none }
+
+    .opts { display: grid; gap: 11px; margin-top: 18px }
+    .opt {
+      display: flex; align-items: center; gap: 13px; text-align: left; min-height: 44px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 15px;
+      padding: 15px 19px; font-size: 18px; font-weight: 700; line-height: 1.5;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft) }
+    .opt.ok { border-color: var(--ok); background: var(--ok-soft); color: #3E7A5E }
+    .opt.no { border-color: var(--warn); background: var(--warn-soft); color: #A8402E }
+    .opt:disabled { cursor: default }
+    .opt .lu { color: var(--accent) }
+    .opt.ok .lu { color: var(--ok) } .opt.no .lu { color: var(--warn) }
+
+    .rowbtns { display: flex; gap: 11px; flex-wrap: wrap; margin-top: 20px; align-items: center }
+
+    /* ══ PHẦN 1 · LỊCH MỘT NGÀY ═══════════════════════════════════════ */
+    .blockbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px }
+    .blockbar .bb {
+      min-height: 44px; border: 2px solid var(--line); border-radius: 13px; background: var(--card);
+      padding: 8px 16px; font-weight: 700; font-size: 15.5px; color: var(--ink2);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .blockbar .bb.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent) }
+    .blockbar .bb.done { color: var(--ok); border-color: #CBE4D7 }
+
+    /* dòng thời gian — mỗi việc một hàng, việc đang làm nổi lên */
+    .tl { display: grid; gap: 10px }
+    .tlrow {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 15px;
+      padding: 12px 16px; position: relative;
+    }
+    .tlrow .tm {
+      width: 62px; flex: none; font-weight: 800; font-size: 15.5px; color: var(--ink3);
+      font-variant-numeric: tabular-nums; text-align: right;
+    }
+    .tlrow .ai {
+      width: 48px; height: 48px; border-radius: 14px; flex: none; display: grid; place-items: center;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .tlrow .nm { flex: 1; font-weight: 700; font-size: 18px; line-height: 1.45; min-width: 110px }
+    .tlrow .dobtn {
+      min-height: 44px; border-radius: 999px; background: var(--accent); color: #fff;
+      font-weight: 800; font-size: 16px; padding: 10px 22px; flex: none;
+      box-shadow: 0 3px 0 var(--accent-d); display: inline-flex; align-items: center; gap: 8px;
+    }
+    .tlrow .dobtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-d) }
+    .tlrow.now { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft) }
+    .tlrow.done { background: var(--ok-soft); border-color: #CBE4D7 }
+    .tlrow.done .ai { background: #D5E9DE; color: var(--ok) }
+    .tlrow.done .nm { color: #3E7A5E }
+    .tlrow.wait { opacity: .64 }
+    .tlrow.changed { border-color: var(--hint); background: var(--hint-soft) }
+    .tlrow.changed .ai { background: #F3E0C4; color: #B07A2E }
+    .tlrow .tag {
+      font-size: 13.5px; font-weight: 800; color: #B07A2E; background: #F6E6CC;
+      border-radius: 999px; padding: 3px 11px; flex: none;
+    }
+
+    /* đi chơi — bảng chọn */
+    .pickgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+    .pick {
+      display: flex; flex-direction: column; align-items: center; gap: 9px; min-height: 44px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 16px 12px;
+      font-weight: 700; font-size: 16.5px; text-align: center; line-height: 1.4;
+    }
+    .pick .ai { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
+    .pick:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft) }
+    .pick.used { background: var(--ok-soft); border-color: #CBE4D7; color: #3E7A5E; cursor: default }
+    .pick.used .ai { background: #D5E9DE; color: var(--ok) }
+    .chain { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 14px 0 0 }
+    .chain .ch {
+      display: inline-flex; align-items: center; gap: 7px; background: var(--ok-soft);
+      border: 2px solid #CBE4D7; border-radius: 999px; padding: 7px 14px;
+      font-weight: 700; font-size: 15px; color: #3E7A5E;
+    }
+    .chain .arr { color: var(--ink3) }
+
+    /* cuối tuần — ô trống tự xếp */
+    .slots { display: grid; gap: 11px; margin-bottom: 16px }
+    .slot {
+      display: flex; align-items: center; gap: 13px; min-height: 76px;
+      border: 2px dashed var(--line); border-radius: 15px; padding: 11px 15px; background: #FDFBF7;
+    }
+    .slot.full { border-style: solid; background: var(--card); border-color: var(--accent) }
+    .slot .no { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--line); color: var(--ink2); font-weight: 800; font-size: 16px }
+    .slot.full .no { background: var(--accent); color: #fff }
+    .slot .ai { width: 44px; height: 44px; border-radius: 13px; flex: none; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
+    .slot .nm { flex: 1; font-weight: 700; font-size: 17.5px; min-width: 100px }
+    .slot .em { flex: 1; color: var(--ink3); font-weight: 600; font-size: 16px }
+    .slot .xbtn { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--warn-soft); color: var(--warn) }
+
+    /* lễ Tết — thẻ tình huống */
+    .scene {
+      background: var(--card); border: 2px solid var(--line); border-radius: var(--radius);
+      padding: 22px 22px 20px; text-align: center;
+    }
+    .scene .pic { max-width: 220px; margin: 0 auto 6px }
+    .scene .pic svg { width: 100%; height: auto; display: block }
+    .scene .q { font-size: 21px; font-weight: 800; line-height: 1.55; margin: 10px 0 2px }
+    .scene .sub { color: var(--ink2); font-size: 17px; line-height: 1.6 }
+
+    /* bố mẹ sửa lịch */
+    .editrow {
+      display: flex; align-items: center; gap: 11px;
+      border-bottom: 1px dashed var(--line); padding: 11px 0;
+    }
+    .editrow:last-child { border-bottom: 0 }
+    .editrow .nm { flex: 1; font-weight: 700; font-size: 17px; min-width: 100px }
+    .editrow .ai { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
+    .editrow.off { opacity: .45 }
+    .mini {
+      width: 44px; height: 44px; border-radius: 12px; flex: none; display: grid; place-items: center;
+      border: 2px solid var(--line); background: var(--card); color: var(--ink2); font-weight: 800;
+    }
+    .mini:hover { border-color: var(--accent); color: var(--accent) }
+    .swbox { display: flex; align-items: center; gap: 9px; flex: none }
+
+    /* ══ PHẦN 2 · VIỆC THEO TỪNG BƯỚC ═════════════════════════════════ */
+    .taskgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) }
+    .taskcard {
+      display: flex; gap: 13px; align-items: center; text-align: left; min-height: 44px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 15px 16px;
+    }
+    .taskcard:hover { border-color: var(--accent); background: var(--accent-soft) }
+    .taskcard .ai { width: 48px; height: 48px; border-radius: 14px; flex: none; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
+    .taskcard b { display: block; font-size: 18px; font-weight: 800 }
+    .taskcard small { display: block; color: var(--ink3); font-size: 14.5px; font-weight: 700 }
+    .taskcard .lu.st { color: var(--ok); margin-left: auto }
+
+    .steps { display: grid; gap: 10px }
+    .step {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 15px; padding: 11px 13px;
+      touch-action: none;
+    }
+    .step .gr { width: 34px; height: 44px; flex: none; display: grid; place-items: center; color: var(--ink3); cursor: grab }
+    .step .ai { width: 46px; height: 46px; border-radius: 13px; flex: none; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
+    .step .nm { flex: 1; font-weight: 700; font-size: 17.5px; line-height: 1.45; min-width: 110px }
+    .step .ud { display: flex; flex-direction: column; gap: 3px; flex: none }
+    .step .ud button { width: 44px; height: 26px; border-radius: 8px; border: 2px solid var(--line); background: var(--card); color: var(--ink2); font-size: 13px; line-height: 1; display: grid; place-items: center }
+    .step .ud button:hover { border-color: var(--accent); color: var(--accent) }
+    .step.drag { opacity: .45; border-style: dashed }
+    .step.over { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft) }
+    .step.ok { background: var(--ok-soft); border-color: #CBE4D7 }
+    .step.no { background: var(--warn-soft); border-color: #F2D2CB }
+
+    /* làm thật — một bước một màn */
+    .bigstep { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 26px 24px; text-align: center }
+    .bigstep .no { font-size: 15.5px; font-weight: 800; color: var(--ink3); letter-spacing: .6px }
+    .bigstep .ai {
+      width: 112px; height: 112px; border-radius: 32px; margin: 12px auto 14px;
+      display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
+    }
+    .bigstep .nm { font-size: 26px; font-weight: 800; line-height: 1.5; max-width: 480px; margin: 0 auto }
+    .dots { display: flex; gap: 7px; justify-content: center; margin-top: 18px; flex-wrap: wrap }
+    .dots i { width: 13px; height: 13px; border-radius: 50%; background: var(--line) }
+    .dots i.on { background: var(--accent) } .dots i.pass { background: var(--ok) }
+
+    /* ══ PHẦN 3 · ĐỒNG HỒ & TIỀN ══════════════════════════════════════ */
+    .clockbox { display: flex; gap: 26px; align-items: center; justify-content: center; flex-wrap: wrap }
+    .clockpic { width: 260px; max-width: 72vw; flex: none; touch-action: none }
+    .clockpic svg { width: 100%; height: auto; display: block }
+    .handrow { display: grid; gap: 11px }
+    .handrow .hr { display: flex; align-items: center; gap: 10px }
+    .handrow .hr span { font-weight: 700; font-size: 16.5px; min-width: 86px; color: var(--ink2) }
+    .digi {
+      font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 800; letter-spacing: 1px;
+      background: var(--accent-soft); color: var(--accent); border-radius: 14px;
+      padding: 8px 20px; display: inline-block; min-width: 150px; text-align: center;
+    }
+
+    .moneywrap { display: grid; gap: 16px }
+    .notes { display: flex; gap: 11px; flex-wrap: wrap; justify-content: center }
+    .bill { flex: none; border: none; background: none; padding: 0; border-radius: 12px; min-height: 44px }
+    .bill svg { display: block; width: 136px; height: auto; border-radius: 10px }
+    .bill:hover svg { outline: 3px solid var(--accent); outline-offset: 2px }
+    .bill.big svg { width: 280px }
+    .bill[data-dis="1"] { cursor: default; opacity: .4 }
+    .tally {
+      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+      background: #FDFBF7; border: 2px solid var(--line); border-radius: 16px; padding: 14px 18px;
+    }
+    .tally .lab { font-weight: 700; color: var(--ink2); font-size: 16.5px }
+    .tally .val { font-variant-numeric: tabular-nums; font-size: 27px; font-weight: 800; color: var(--accent) }
+    .tally .val.ok { color: var(--ok) } .tally .val.over { color: var(--warn) }
+    .picked { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 48px }
+    .picked .bill svg { width: 96px }
+    .shopcard { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; text-align: center }
+    .shopcard .ai { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; background: var(--hint-soft); color: #B07A2E; flex: none }
+    .shopcard .price { font-size: 30px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums }
+
+    /* ══ PHẦN 4 · BÌNH TĨNH & CHỜ ═════════════════════════════════════ */
+    .calmbox { text-align: center; padding: 26px 22px }
+    .breathpic { width: 250px; max-width: 70vw; margin: 0 auto }
+    .breathpic svg { width: 100%; height: auto; display: block }
+    .breathlab { font-size: 27px; font-weight: 800; margin-top: 14px; min-height: 42px; color: var(--accent) }
+    .breathsub { color: var(--ink2); font-size: 16.5px; min-height: 28px }
+
+    .faces { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); margin-top: 6px }
+    .facebtn {
+      display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 44px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px 10px;
+      font-weight: 800; font-size: 17px;
+    }
+    .facebtn svg { width: 70px; height: 70px; display: block }
+    .facebtn:hover { border-color: var(--accent); background: var(--accent-soft) }
+    .facebtn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent) }
+    .weekstrip { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin-top: 18px }
+    .weekstrip .d { text-align: center; font-size: 13px; font-weight: 700; color: var(--ink3); width: 50px }
+    .weekstrip .d svg { width: 38px; height: 38px; display: block; margin: 0 auto 2px }
+    .weekstrip .d .empty { width: 38px; height: 38px; border-radius: 50%; border: 2px dashed var(--line); margin: 0 auto 2px }
+
+    .waitpic { width: 230px; max-width: 66vw; margin: 0 auto }
+    .waitpic svg { width: 100%; height: auto; display: block }
+    .waitnum { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); margin-top: 10px }
+    .waitlab { color: var(--ink2); font-size: 17px; font-weight: 600 }
+
+    .turnpic { width: 250px; max-width: 70vw; margin: 0 auto }
+    .turnpic svg { width: 100%; height: auto; display: block }
+    .whose {
+      display: inline-flex; align-items: center; gap: 10px; border-radius: 999px;
+      padding: 11px 24px; font-size: 20px; font-weight: 800; margin-top: 12px;
+    }
+    .whose.me { background: var(--accent-soft); color: var(--accent) }
+    .whose.owl { background: var(--hint-soft); color: #B07A2E }
+    .tapbtn {
+      background: var(--accent); color: #fff; font-size: 21px; font-weight: 800;
+      padding: 18px 46px; border-radius: 999px; margin-top: 18px; box-shadow: 0 4px 0 var(--accent-d);
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .tapbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-d) }
+    .tapbtn[data-wait="1"] { background: var(--line); color: var(--ink3); box-shadow: 0 4px 0 #CFC6B6 }
+    .counts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px }
+    .counts .c {
+      background: #FDFBF7; border: 2px solid var(--line); border-radius: 14px; padding: 10px 18px;
+      font-weight: 700; font-size: 15.5px; color: var(--ink2);
+    }
+    .counts .c b { display: block; font-size: 24px; font-weight: 800; color: var(--accent) }
+
+    /* ══ Màn khen khi xong ════════════════════════════════════════════ */
+    .endcard { text-align: center; padding: 34px 26px }
+    .endcard .pic { max-width: 200px; margin: 0 auto }
+    .endcard .pic svg { width: 100%; height: auto; display: block }
+    .endcard h3 { font-size: 29px; font-weight: 800; margin: 14px 0 6px }
+    .endcard p { color: var(--ink2); max-width: 520px; margin: 0 auto }
+    .starline { display: inline-flex; align-items: center; gap: 9px; background: var(--hint-soft); color: #B07A2E; border-radius: 999px; padding: 10px 24px; font-weight: 800; font-size: 19px; margin-top: 16px }
+
+    @media (max-width:720px) {
+      body { padding: 12px }
+      /* tên game xuống hàng riêng, bốn nút tròn đứng chung một hàng cho gọn */
+      .topbar h1 { flex: 1 1 100%; font-size: 18px; margin-bottom: 2px }
+      .start { padding: 26px 18px }
+      .start h2 { font-size: 27px }
+      .bigstep .nm { font-size: 22px }
+      .tlrow .tm { width: 52px; font-size: 14.5px }
+      .clockbox { gap: 18px }
+      .iconbtn .lbl { display: none }
+      .digi { font-size: 29px; min-width: 128px }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       BỘ CHUNG v2 — giao diện: chủ đề màu, cỡ chữ, chuyển động, cài đặt
+       Mọi thứ ở đây đặt trên body[data-...] nên đè được biến màu của game
+       mà không phải sửa một dòng CSS cũ nào.
+       ═══════════════════════════════════════════════════════════════════ */
+
+    /* ── Chủ đề màu: đổi màu nhấn, giữ nguyên nền giấy dịu ── */
+    body[data-theme=sky] { --accent: #4B7BA8; --accent-soft: #E8F0F7; --accent-d: #3B6389 }
+    body[data-theme=leaf] { --accent: #4F8A6B; --accent-soft: #E7F2EB; --accent-d: #3C6E53 }
+    body[data-theme=sun] { --accent: #B8793A; --accent-soft: #FAEFE0; --accent-d: #95602C }
+    body[data-theme=plum] { --accent: #7E6BA8; --accent-soft: #EFEBF7; --accent-d: #63538A }
+
+    /* ── Cỡ chữ: bé nhìn kém hoặc ngồi xa thì tăng lên ── */
+    body[data-text=md] { font-size: 19px }
+    body[data-text=lg] { font-size: 21px }
+    body[data-text=xl] { font-size: 23px }
+    @media (max-width:720px) {
+      body[data-text=md] { font-size: 18px }
+      body[data-text=lg] { font-size: 20px }
+      body[data-text=xl] { font-size: 22px }
+    }
+
+    /* ── Chuyển động ─────────────────────────────────────────────────────
+       Cảnh đứng im hoàn toàn làm trẻ mất tập trung, nên nhân vật có nhịp
+       thở rất chậm (6–7 giây một nhịp, dịch 5px). Bé nhạy cảm thì chọn Tắt,
+       và máy bật "giảm chuyển động" cũng tự tắt. ── */
+    @keyframes kit-breathe { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+    @keyframes kit-rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+    @keyframes kit-twinkle { 0%,100% { opacity: .85 } 50% { opacity: 1 } }
+
+    body[data-motion=gentle] .hero,
+    body[data-motion=gentle] .endpic,
+    body[data-motion=gentle] .roundpic,
+    body[data-motion=gentle] .owlbig,
+    body[data-motion=gentle] #heroStart,
+    body[data-motion=gentle] #endArt { animation: kit-breathe 6.5s ease-in-out infinite }
+    body[data-motion=gentle] .hero-sm,
+    body[data-motion=gentle] .mission .who { animation: kit-breathe 7.5s ease-in-out infinite }
+    body[data-motion=gentle] .card.start,
+    body[data-motion=gentle] .card.end,
+    body[data-motion=gentle] .card.roundcard { animation: kit-rise .32s ease-out both }
+    body[data-motion=gentle] .kit-star { animation: kit-twinkle 4s ease-in-out infinite }
+
+    body[data-motion=off] *,
+    body[data-motion=off] *::before,
+    body[data-motion=off] *::after { animation: none !important; transition: none !important }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important }
+    }
+
+    /* ── Chạm trúng ngón tay: mọi nút cao tối thiểu 44px ── */
+    .iconbtn, .bigbtn, .nextbtn, .checkbtn, .ghostbtn, .opt, .kit-chip { min-height: 44px }
+    button:focus-visible, input:focus-visible, [role=radio]:focus-visible {
+      outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 10px
+    }
+
+    /* ── Sổ sao trên màn hình đầu ── */
+    .kit-stars {
+      display: inline-flex; align-items: baseline; gap: 9px;
+      background: var(--accent-soft); color: var(--accent);
+      border-radius: 999px; padding: 8px 20px; margin-bottom: 6px;
+      font-weight: 800; font-size: 17px;
+    }
+    .kit-stars b { font-size: 22px }
+    .kit-stars small { font-weight: 600; font-size: 14px; opacity: .85 }
+    .kit-star { font-style: normal }
+
+    /* ── Màn cài đặt ─────────────────────────────────────────────────── */
+    #kitSheet { display: none }
+    #kitSheet.open { display: block }
+    .kit-back {
+      position: fixed; inset: 0; background: rgba(46,61,80,.42);
+      z-index: 90; backdrop-filter: blur(2px);
+    }
+    .kit-sheet {
+      position: fixed; z-index: 91; left: 50%; top: 50%; transform: translate(-50%,-50%);
+      width: min(560px, calc(100vw - 28px)); max-height: min(88vh, 760px);
+      display: flex; flex-direction: column;
+      background: var(--card, #fff); color: var(--ink, #2E3D50);
+      border: 2px solid var(--line, #E6DFD3); border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(46,61,80,.26);
+    }
+    .kit-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 18px 20px 14px; border-bottom: 2px solid var(--line, #E6DFD3);
+    }
+    .kit-head h2 { flex: 1; font-size: 23px; font-weight: 800; margin: 0 }
+    .kit-x {
+      width: 44px; height: 44px; border-radius: 50%; font-size: 19px;
+      background: var(--accent-soft); color: var(--accent); font-weight: 800;
+    }
+    .kit-body { overflow-y: auto; padding: 6px 20px 10px; -webkit-overflow-scrolling: touch }
+    .kit-row {
+      display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+      padding: 15px 0; border-bottom: 1px dashed var(--line, #E6DFD3);
+    }
+    .kit-row:last-child { border-bottom: 0 }
+    .kit-lab { flex: 1 1 180px; font-weight: 700; font-size: 17px; line-height: 1.45 }
+    .kit-lab small {
+      display: block; font-weight: 600; font-size: 14px;
+      color: var(--ink3, #8A99AC); line-height: 1.5; margin-top: 2px;
+    }
+    .kit-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+    .kit-big { font-size: 22px }
+
+    .kit-ctl input[type=text] {
+      font: inherit; font-size: 17px; padding: 10px 14px; min-height: 44px;
+      border: 2px solid var(--line, #E6DFD3); border-radius: 12px;
+      background: #FDFBF7; color: inherit; width: 180px;
+    }
+    .kit-ctl input[type=text]:focus { border-color: var(--accent); outline: none }
+
+    /* công tắc bật/tắt */
+    .kit-sw { position: relative; display: inline-block; width: 62px; height: 36px; flex: none }
+    .kit-sw input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+    .kit-sw span {
+      position: absolute; inset: 0; border-radius: 999px; pointer-events: none;
+      background: #DCD4C6; transition: background .18s;
+    }
+    .kit-sw span::after {
+      content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22);
+      transition: transform .18s;
+    }
+    .kit-sw input:checked + span { background: var(--accent) }
+    .kit-sw input:checked + span::after { transform: translateX(26px) }
+    .kit-sw input:disabled + span { opacity: .4 }
+    .kit-sw input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px }
+
+    /* thanh kéo âm lượng — núm to để bé và bố mẹ đều dễ kéo */
+    .kit-range { -webkit-appearance: none; appearance: none; width: 150px; height: 36px; background: none; cursor: pointer }
+    .kit-range::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: #E6DFD3 }
+    .kit-range::-moz-range-track { height: 10px; border-radius: 999px; background: #E6DFD3 }
+    .kit-range::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%;
+      background: var(--accent); border: 4px solid #fff; margin-top: -10px;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .kit-range::-moz-range-thumb {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent); border: 4px solid #fff;
+    }
+
+    /* nhóm nút chọn */
+    .kit-chips { display: flex; gap: 8px; flex-wrap: wrap }
+    .kit-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 2px solid var(--line, #E6DFD3); border-radius: 999px;
+      padding: 9px 16px; font-weight: 700; font-size: 15.5px;
+      background: #FDFBF7; color: var(--ink2, #5B6B80);
+    }
+    .kit-chip:hover { border-color: var(--accent); color: var(--accent) }
+    .kit-chip.on { background: var(--accent); border-color: var(--accent); color: #fff }
+    .kit-chip i { width: 15px; height: 15px; border-radius: 50%; display: inline-block; border: 2px solid rgba(255,255,255,.65) }
+    .kit-sw-sky { background: #4B7BA8 } .kit-sw-leaf { background: #4F8A6B }
+    .kit-sw-sun { background: #B8793A } .kit-sw-plum { background: #7E6BA8 }
+
+    .kit-mini {
+      border: 2px solid var(--line, #E6DFD3); border-radius: 999px;
+      padding: 8px 15px; font-weight: 700; font-size: 14.5px; color: var(--ink3, #8A99AC);
+    }
+    .kit-mini:hover { border-color: var(--accent); color: var(--accent) }
+
+    .kit-foot { padding: 14px 20px 18px; border-top: 2px solid var(--line, #E6DFD3) }
+    .kit-done {
+      width: 100%; background: var(--accent); color: #fff;
+      font-size: 20px; font-weight: 800; padding: 15px; border-radius: 999px;
+      box-shadow: 0 4px 0 var(--accent-d, #3B6389);
+    }
+    .kit-done:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-d, #3B6389) }
+
+    @media (max-width:560px) {
+      .kit-sheet { width: 100vw; max-height: 92vh; border-radius: 22px 22px 0 0; top: auto; bottom: 0; transform: translateX(-50%) }
+      .kit-range { width: 120px }
+      .iconbtn .lbl { display: none }
+    }
+  </style>
+</head>
+
+<body>
+  <svg id="artDefs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><filter id="aSoft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.6" flood-color="#2E3D50" flood-opacity=".17"/></filter><filter id="aSoftS" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#2E3D50" flood-opacity=".15"/></filter><radialGradient id="aShine" cx="36%" cy="26%" r="72%"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="55%" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="aGround" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6B5B45" stop-opacity=".30"/><stop offset="1" stop-color="#6B5B45" stop-opacity="0"/></radialGradient></defs></svg>
+  <div class="wrap">
+
+    <header class="topbar">
+      <h1><span id="h1ico"></span>Một ngày của em</h1>
+      <button type="button" class="iconbtn hide" id="homeBtn" aria-label="Về màn hình đầu">
+        <span id="homeIcon"></span><span class="lbl">Trang đầu</span>
+      </button>
+      <button type="button" class="iconbtn" id="musicBtn" aria-label="Bật hoặc tắt nhạc nền">
+        <span id="musicIcon"></span><span class="lbl" id="musicText">Nhạc: Tắt</span>
+      </button>
+      <button type="button" class="iconbtn" id="soundBtn" aria-label="Bật hoặc tắt âm thanh">
+        <span id="soundIcon"></span><span class="lbl" id="soundText">Âm thanh: Bật</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- ── Màn hình đầu ────────────────────────────────────────────── -->
+      <section id="screenHome" class="card start">
+        <div class="hero" id="heroArt"></div>
+        <h2>Một ngày của em</h2>
+        <p>Bốn phần để tập những việc của một ngày: biết lịch hôm nay, làm từng
+          bước cho đúng, xem giờ và tiêu tiền, và lúc mệt thì biết làm gì cho dịu lại.</p>
+        <div class="hubgrid" id="hubGrid"></div>
+        <div class="calmnote" id="homeNote"></div>
+      </section>
+
+      <!-- ── 1 · Lịch một ngày ───────────────────────────────────────── -->
+      <section id="screenSched" class="hide">
+        <div class="secthead">
+          <h2><span id="s1ico"></span>Lịch một ngày</h2>
+        </div>
+        <div class="tabs" id="schedTabs"></div>
+        <div id="schedBody"></div>
+      </section>
+
+      <!-- ── 2 · Việc theo từng bước ─────────────────────────────────── -->
+      <section id="screenSteps" class="hide">
+        <div class="secthead">
+          <h2><span id="s2ico"></span>Làm theo từng bước</h2>
+        </div>
+        <div id="stepsBody"></div>
+      </section>
+
+      <!-- ── 3 · Đồng hồ & tiền ──────────────────────────────────────── -->
+      <section id="screenClock" class="hide">
+        <div class="secthead">
+          <h2><span id="s3ico"></span>Đồng hồ &amp; tiền</h2>
+        </div>
+        <div class="tabs" id="clockTabs"></div>
+        <div id="clockBody"></div>
+      </section>
+
+      <!-- ── 4 · Bình tĩnh & chờ ─────────────────────────────────────── -->
+      <section id="screenCalm" class="hide">
+        <div class="secthead">
+          <h2><span id="s4ico"></span>Bình tĩnh &amp; chờ</h2>
+        </div>
+        <div class="tabs" id="calmTabs"></div>
+        <div id="calmBody"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ── Icon giao diện: Lucide v1.89 (ISC) ──────────────────────────────
+       Copyright (c) 2026 Lucide Icons and Contributors.
+       Nét vẽ lấy nguyên từ gói lucide-static, nhúng thẳng vào file để game
+       vẫn chạy offline. Vì sao không dùng emoji ở phần giao diện: mỗi máy vẽ
+       emoji một kiểu, có máy ra hình đen trắng — icon nét thì ở đâu cũng như nhau. */
+    const LU = {"alarm-clock": "<circle cx=\"12\" cy=\"13\" r=\"8\" /> <path d=\"M12 9v4l2 2\" /> <path d=\"M5 3 2 6\" /> <path d=\"m22 6-3-3\" /> <path d=\"M6.38 18.7 4 21\" /> <path d=\"M17.64 18.67 20 21\" />", "angry": "<path d=\"M15 12v-1.584\" /> <path d=\"M17 10a5 5 0 0 0-3 1\" /> <path d=\"M7 10a5 5 0 0 1 3 1\" /> <path d=\"M9 12v-1.584\" /> <path d=\"M9 17a5 5 0 0 1 6.001 0\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "apple": "<path d=\"M12 6.528V3a1 1 0 0 1 1-1\" /> <path d=\"M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />", "backpack": "<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z\" /> <path d=\"M8 10h8\" /> <path d=\"M8 18h8\" /> <path d=\"M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6\" /> <path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "bath": "<path d=\"M10 4 8 6\" /> <path d=\"M17 19v2\" /> <path d=\"M2 12h20\" /> <path d=\"M7 19v2\" /> <path d=\"M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5\" />", "bed": "<path d=\"M2 4v16\" /> <path d=\"M2 8h18a2 2 0 0 1 2 2v10\" /> <path d=\"M2 17h20\" /> <path d=\"M6 8v9\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "bell-off": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742\" /> <path d=\"m2 2 20 20\" /> <path d=\"M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05\" />", "book-open": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "brush": "<path d=\"m11 10 3 3\" /> <path d=\"M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z\" /> <path d=\"M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031\" />", "bus": "<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />", "calendar": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9\" />", "cloud-rain": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" />", "coins": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\" /> <path d=\"M15 6h1v4\" /> <path d=\"m6.134 14.768.866-.5 2 3.464\" /> <circle cx=\"16\" cy=\"8\" r=\"6\" />", "droplets": "<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05\" /> <path d=\"M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\" />", "ear": "<path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\" /> <path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "flower-2": "<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\" /> <circle cx=\"12\" cy=\"8\" r=\"2\" /> <path d=\"M12 10v12\" /> <path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5\" /> <path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5\" />", "footprints": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "frown": "<path d=\"M15 10V9\" /> <path d=\"M9 10V9\" /> <path d=\"M9 16a5 5 0 0 1 6 0\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "gamepad-2": "<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />", "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\" /> <circle cx=\"9\" cy=\"5\" r=\"1\" /> <circle cx=\"9\" cy=\"19\" r=\"1\" /> <circle cx=\"15\" cy=\"12\" r=\"1\" /> <circle cx=\"15\" cy=\"5\" r=\"1\" /> <circle cx=\"15\" cy=\"19\" r=\"1\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "hand-heart": "<path d=\"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\" /> <path d=\"m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95\" /> <path d=\"m2 15 6 6\" /> <path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91\" />", "heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "help-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "hourglass": "<path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "milk": "<path d=\"M8 2h8\" /> <path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\" /> <path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\" />", "minus": "<path d=\"M5 12h14\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "music": "<path d=\"M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /> <circle cx=\"6\" cy=\"19\" r=\"3\" />", "music-off": "<path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /> <path d=\"m16.5 14.5 5-5\" /> <path d=\"m16.5 9.5 5 5\" />", "notebook": "<path d=\"M2 6h4\" /> <path d=\"M2 10h4\" /> <path d=\"M2 14h4\" /> <path d=\"M2 18h4\" /> <rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" /> <path d=\"M16 2v20\" />", "party-popper": "<path d=\"M10 2.015a3 3 0 0 1 .836 3.216\" /> <path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\" /> <path d=\"M15 2h.01\" /> <path d=\"M21 16h.01\" /> <path d=\"M22 11.764a3 3 0 0 0-4.246.247\" /> <path d=\"M22 7h.01\" /> <path d=\"M3.828 15.828 8.13 20.13\" /> <path d=\"m5.46 11.462 7.001 7\" /> <path d=\"M6 3h.01\" /> <path d=\"M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\" />", "pause": "<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "shirt": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\" />", "shopping-basket": "<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />", "shuffle": "<path d=\"m18 14 4 4-4 4\" /> <path d=\"m18 2 4 4-4 4\" /> <path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22\" /> <path d=\"M2 6h1.972a4 4 0 0 1 3.6 2.2\" /> <path d=\"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\" />", "smile": "<path d=\"M15 10V9\" /> <path d=\"M16.472 15a6 6 0 0 1-8.943 0\" /> <path d=\"M9 10V9\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "soup": "<path d=\"M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62\" /> <path d=\"M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62\" /> <path d=\"M19.5 12 22 6\" /> <path d=\"M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z\" /> <path d=\"M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62\" /> <path d=\"M7 21h10\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "sunrise": "<path d=\"M12 3v6\" /> <path d=\"M16 17a4 4 0 0 0-8 0\" /> <path d=\"m19.07 9.93-1.41 1.41\" /> <path d=\"M2 17h2\" /> <path d=\"M20 17h2\" /> <path d=\"M22 21H2\" /> <path d=\"m4.93 9.93 1.41 1.41\" /> <path d=\"m9 6 3-3 3 3\" />", "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />", "toothbrush": "<path d=\"M15 11c-2 2-4 2-6 4l-7 7\" /> <path d=\"m22 4-7.414 7.414-2-2A2 2 0 0 1 14 6c0-.512.196-1.024.586-1.414A2 2 0 0 1 16 4a2 2 0 0 1 3.262-1.552l2.152 2.138\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "tv": "<path d=\"m17 2-5 5-5-5\" /> <rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />", "volume-2": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "waves": "<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />", "wind": "<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /> <path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /> <path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />", "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />"};
+    const ico = (n, sz) => '<svg class="lu" width="' + (sz || 20) + '" height="' + (sz || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (LU[n] || '') + '</svg>';
+    window.ico = ico;   /* const trong script thường KHÔNG gắn vào window — phải gán tay */
+  </script>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════════════
+       CÀI ĐẶT RIÊNG CỦA GAME 04 — đưa cho bộ chung ở dưới dùng
+       Nhạc nền: một câu riêng, chậm hơn cả bốn game kia (0.46 giây một
+       phách so với 0.28), đi trên thang năm nốt Fa — vì game này là về
+       nền nếp và lúc cần dịu lại, không phải về thi đua.
+       ═══════════════════════════════════════════════════════════════════ */
+
+    /* tiếng hơi thở cho vòng thở: nhiễu trắng lọc dải, tần số trôi dần,
+       to lên rồi tắt dần — nghe như hơi thở thật, không phải tiếng còi */
+    function airy(c, dest, t, dur, f0, f1, vol) {
+      var len = Math.floor(c.sampleRate * dur);
+      var b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var src = c.createBufferSource(); src.buffer = b;
+      var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.05;
+      bp.frequency.setValueAtTime(f0, t);
+      bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol || 0.10, t + dur * 0.3);
+      g.gain.setTargetAtTime(0, t + dur * 0.6, dur * 0.28);
+      src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(dest);
+      src.start(t); src.stop(t + dur + 0.1);
+    }
+
+    window.KIT_CFG = {
+      beat: 0.46,
+      melody: [
+        ['F4', 2], ['A4', 1], ['C5', 1], ['A4', 2], ['G4', 2],
+        ['C5', 2], ['D5', 1], ['C5', 1], ['A4', 2], ['G4', 2],
+        ['F4', 1], ['G4', 1], ['A4', 2], ['F4', 2], [0, 2]
+      ],
+      bass: [['F3', 4], ['C3', 4], ['D3', 4], ['F3', 4], ['G3', 4], ['C3', 4]],
+      cheers: ['Đúng rồi! Bạn nhớ tốt lắm!', 'Chính xác! Bạn giỏi quá!', 'Đúng rồi! Bạn làm được mà!'],
+      wrongSay: 'Chưa đúng. Mình xem lại một chút nhé.',
+      qcount: 10,
+      onQCount: function () {
+        if (typeof M1 !== 'undefined') M1.quiz = null;
+        if (typeof M3 !== 'undefined') { M3.q = null; M3.i = 0; M3.ok = 0; M3.ans = -1; M3.paid = 0; M3.fin = 0; }
+        if (typeof cur !== 'undefined' && typeof go === 'function') go(cur);
+      },
+      sfx: {
+        breathIn: [4.5, function (c, d, t) { airy(c, d, t, 4.0, 240, 720, 0.09); }],
+        breathOut: [6.5, function (c, d, t) { airy(c, d, t, 6.0, 720, 200, 0.09); }]
+      }
+    };
+  </script>
+
+  <!-- ══ BỘ CHUNG v2 — dùng y hệt ở Game 01·02·03·05 ══════════════════ -->
+  <script>
+    /* ═══════════════════════════════════════════════════════════════════════
+       BỘ CHUNG v2 — âm thanh, cài đặt, chuyển động, sổ sao
+       Dùng chung cho cả 4 game. Mỗi game vẫn là MỘT file chạy offline.
+
+       Âm thanh: dựng sẵn cả đoạn nhạc và từng tiếng vào bộ nhớ bằng
+       OfflineAudioContext rồi phát lại → máy bận cũng không giật, không rè.
+       Tiếng chuông gỗ có bồi âm và vang nhẹ, mọi nốt vào êm và tắt dần.
+
+       Cài đặt dùng CHUNG cho 4 game (một khoá localStorage duy nhất):
+       bật/tắt và âm lượng riêng cho nhạc · tiếng · giọng đọc, cỡ chữ,
+       mức chuyển động, màu chủ đề, tên bé, số câu mỗi bài.
+
+       Mặc định LẦN ĐẦU: nhạc TẮT, tiếng BẬT nhỏ. Tài liệu thiết kế cho trẻ
+       tự kỷ khuyên âm thanh nên tắt sẵn và có chỉnh âm lượng, vì độ nhạy
+       giác quan mỗi bé một khác. Máy đã từng chơi thì giữ nguyên lựa chọn cũ.
+       ═══════════════════════════════════════════════════════════════════════ */
+    (function () {
+      'use strict';
+      var CFG = window.KIT_CFG || {};
+      var LSKEY = 'nfy_kid_v2';
+
+      /* ── 1. CÀI ĐẶT DÙNG CHUNG ────────────────────────────────────────── */
+      var DEF = {
+        v: 2,
+        name: '',          // tên bé, dùng trong lời khen
+        musicOn: false,    // lần đầu: TẮT
+        musicVol: 0.5,     // 0..1
+        sfxOn: true,
+        sfxVol: 0.6,
+        voiceOn: true,
+        rate: 0.9,         // tốc độ giọng đọc
+        motion: 'gentle',  // gentle | off
+        text: 'md',        // md | lg | xl
+        theme: 'sky',      // sky | leaf | sun | plum
+        qcount: 0,         // 0 = theo mặc định của game
+        stars: 0,          // sao tích luỹ qua mọi buổi
+        days: {}           // 'YYYY-MM-DD' -> số sao hôm đó
+      };
+      var S = {};
+      for (var k in DEF) S[k] = DEF[k];
+      var firstRun = true;
+      try {
+        var raw = localStorage.getItem(LSKEY);
+        if (raw) { var o = JSON.parse(raw); for (var k2 in o) if (k2 in DEF) S[k2] = o[k2]; firstRun = false; }
+      } catch (e) { }
+
+      /* Máy đã chơi bản cũ → mang lựa chọn bật/tắt cũ sang, đừng làm bé ngỡ ngàng */
+      if (firstRun) {
+        try {
+          var old = ['tt', 'kq', 'tv', 'k4'], found = false;
+          for (var i = 0; i < old.length; i++) {
+            var m = localStorage.getItem(old[i] + '_music'), s2 = localStorage.getItem(old[i] + '_sound');
+            if (m !== null || s2 !== null) {
+              found = true;
+              if (m !== null) S.musicOn = (m === '1');
+              if (s2 !== null) S.sfxOn = (s2 === '1');
+            }
+          }
+          if (!found) S.musicOn = false;   // máy mới: nhạc tắt sẵn
+        } catch (e) { }
+      }
+      function save() { try { localStorage.setItem(LSKEY, JSON.stringify(S)); } catch (e) { } }
+
+      var DKEY = function (t) { var d = new Date(t || Date.now()); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+
+      /* ── 2. ÁP CÀI ĐẶT LÊN GIAO DIỆN ──────────────────────────────────── */
+      function applyLook() {
+        var b = document.body;
+        b.setAttribute('data-text', S.text);
+        b.setAttribute('data-theme', S.theme);
+        b.setAttribute('data-motion', S.motion);
+      }
+
+      /* ── 3. ÂM THANH ──────────────────────────────────────────────────── */
+      var BEAT = CFG.beat || 0.38;
+      var ctx = null, master = null, musicGain = null, duckGain = null, sfxGain = null;
+      var musicSrc = null, musicBuf = null, musicPlaying = false, renderP = null;
+      var SFXBUF = {};
+
+      var N = {
+        C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+        C6: 1046.50, D6: 1174.66, E6: 1318.51
+      };
+
+      function mkGain(v) { var g = ctx.createGain(); g.gain.value = v; return g; }
+      function glide(param, v, tc) {
+        if (!ctx) return; var t = ctx.currentTime;
+        try { if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(t); else { var c = param.value; param.cancelScheduledValues(t); param.setValueAtTime(c, t); } } catch (e) { }
+        param.setTargetAtTime(v, t, tc);
+      }
+      function ensureCtx() {
+        if (ctx) return ctx;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
+          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+          master = ctx.createDynamicsCompressor();       // không bao giờ vỡ tiếng
+          master.threshold.value = -16; master.knee.value = 12; master.ratio.value = 3;
+          master.attack.value = 0.01; master.release.value = 0.25;
+          master.connect(ctx.destination);
+          musicGain = mkGain(0); duckGain = mkGain(1); sfxGain = mkGain(S.sfxVol);
+          musicGain.connect(duckGain); duckGain.connect(master); sfxGain.connect(master);
+          prerender();
+        } catch (e) { ctx = null; }
+        return ctx;
+      }
+
+      /* bộ tạo âm dùng chung cho cả dựng sẵn lẫn phát trực tiếp */
+      function tone(c, dest, f, at, dur, vol, o) {
+        o = o || {};
+        var osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(f, at);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, at + dur);
+        var a = o.attack || 0.012;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(vol, at + a);
+        if (o.sustain) { g.gain.setTargetAtTime(vol * 0.75, at + a, dur * 0.4); g.gain.setTargetAtTime(0, at + dur, o.release || 0.25); }
+        else g.gain.setTargetAtTime(0, at + a, Math.max(0.04, dur / 3));
+        osc.connect(g); g.connect(dest);
+        osc.start(at); osc.stop(at + dur + (o.release || 0.3) * 4 + 0.2);
+      }
+      /* chuông gỗ mềm: âm gốc + hai bồi âm nhỏ dần */
+      function bell(c, dest, f, at, vol, dur) {
+        dur = dur || 0.9;
+        tone(c, dest, f, at, dur, vol);
+        tone(c, dest, f * 2, at, dur * 0.5, vol * 0.18);
+        tone(c, dest, f * 3, at, dur * 0.25, vol * 0.05);
+      }
+      function impulse(c, sec) {
+        var len = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, len, c.sampleRate);
+        for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+        return b;
+      }
+      function renderOC(oc) { return new Promise(function (ok, no) { oc.oncomplete = function (e) { ok(e.renderedBuffer); }; var p = oc.startRendering(); if (p && p.then) p.then(ok, no); }); }
+      var OAC = function () { return window.OfflineAudioContext || window.webkitOfflineAudioContext; };
+
+      var MELODY = CFG.melody || [];
+      var BASS = CFG.bass || [];
+      var LOOP_BEATS = MELODY.reduce(function (s, p) { return s + p[1]; }, 0);
+      var LOOP_LEN = Math.max(1, LOOP_BEATS * BEAT);
+
+      function scheduleLoop(c, dest, t0) {
+        var t = t0;
+        MELODY.forEach(function (p) { if (p[0]) bell(c, dest, N[p[0]], t, 0.30, p[1] * BEAT * 1.6); t += p[1] * BEAT; });
+        t = t0;
+        BASS.forEach(function (p) {
+          if (p[0] && t < t0 + LOOP_LEN) {
+            tone(c, dest, N[p[0]], t, p[1] * BEAT * 0.9, 0.15, { sustain: true, attack: 0.12, release: 0.35 });
+            tone(c, dest, N[p[0]] * 1.5, t, p[1] * BEAT * 0.9, 0.05, { sustain: true, attack: 0.2, release: 0.35 });
+          }
+          t += p[1] * BEAT;
+        });
+      }
+      function renderMusic() {
+        var sr = ctx.sampleRate, L = Math.ceil(sr * LOOP_LEN);
+        var oc = new (OAC())(2, L * 2, sr);
+        var lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+        var dry = oc.createGain(); dry.gain.value = 0.85;
+        var wet = oc.createGain(); wet.gain.value = 0.3;
+        var rv = oc.createConvolver(); rv.buffer = impulse(oc, 1.8);
+        lp.connect(dry); dry.connect(oc.destination); lp.connect(rv); rv.connect(wet); wet.connect(oc.destination);
+        scheduleLoop(oc, lp, 0); scheduleLoop(oc, lp, LOOP_LEN);
+        return renderOC(oc).then(function (full) {
+          /* lấy vòng THỨ HAI, đã có đuôi vang của vòng trước → lặp không nghe thấy mối nối */
+          var buf = ctx.createBuffer(2, L, sr);
+          for (var ch = 0; ch < 2; ch++) buf.getChannelData(ch).set(full.getChannelData(ch).subarray(L, L * 2));
+          return buf;
+        });
+      }
+
+      var PENTA = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'];
+      var SFX = {
+        tap: [0.5, function (c, d, t) { bell(c, d, N.G5, t, 0.16, 0.4); }],
+        move: [0.5, function (c, d, t) { bell(c, d, N.D5, t, 0.12, 0.35); }],
+        yay: [1.6, function (c, d, t) { [['C5', 0], ['E5', .1], ['G5', .2], ['C6', .32]].forEach(function (p) { bell(c, d, N[p[0]], t + p[1], 0.2, 0.9); }); }],
+        soft: [1.0, function (c, d, t) { bell(c, d, N.A4, t, 0.14, 0.5); bell(c, d, N.F4, t + 0.22, 0.13, 0.7); }],
+        pop: [0.5, function (c, d, t) { tone(c, d, 500, t, 0.12, 0.2, { to: 1100 }); bell(c, d, N.C6, t + 0.06, 0.08, 0.3); }],
+        connect: [0.8, function (c, d, t) { bell(c, d, N.C5, t, 0.13, 0.4); bell(c, d, N.G5, t + 0.13, 0.13, 0.5); }],
+        star: [1.2, function (c, d, t) { bell(c, d, N.E5, t, 0.14, 0.5); bell(c, d, N.A5, t + 0.1, 0.12, 0.7); bell(c, d, N.E6, t + 0.2, 0.08, 0.9); }],
+        whoosh: [0.7, function (c, d, t) { tone(c, d, 320, t, 0.4, 0.06, { to: 900, attack: 0.12 }); }],
+        finish: [2.4, function (c, d, t) {
+          [['C5', 0], ['E5', .12], ['G5', .24], ['C6', .36], ['G5', .52], ['C6', .66]].forEach(function (p) { bell(c, d, N[p[0]], t + p[1], 0.18, 1); });
+          bell(c, d, N.E5, t + 0.85, 0.1, 1.4); bell(c, d, N.C6, t + 0.85, 0.12, 1.4);
+        }]
+      };
+      PENTA.forEach(function (p, i) { SFX['block' + i] = [1.0, function (c, d, t) { bell(c, d, N[p], t, 0.2, 0.8); }]; });
+      /* game thêm tiếng riêng của mình: CFG.sfx = { tên: [số giây, function (c, dest, t) {…}] } */
+      if (CFG.sfx) for (var sk in CFG.sfx) SFX[sk] = CFG.sfx[sk];
+
+      function renderSfx(key) {
+        var sr = ctx.sampleRate, oc = new (OAC())(1, Math.ceil(sr * SFX[key][0]), sr);
+        SFX[key][1](oc, oc.destination, 0.005);
+        return renderOC(oc);
+      }
+      function prerender() {
+        if (renderP) return renderP;
+        renderP = (function () {
+          return renderMusic().then(function (b) { musicBuf = b; }, function () { musicBuf = null; })
+            .then(function () {
+              if (musicPlaying && !musicSrc && musicBuf) playBuf();
+              var keys = Object.keys(SFX), chain = Promise.resolve();
+              keys.forEach(function (key) {
+                chain = chain.then(function () { return renderSfx(key).then(function (b) { SFXBUF[key] = b; }, function () { }); });
+              });
+              return chain;
+            });
+        })();
+        return renderP;
+      }
+      function playBuf() {
+        var s = ctx.createBufferSource(); s.buffer = musicBuf; s.loop = true; s.connect(musicGain);
+        musicGain.gain.setValueAtTime(0, ctx.currentTime);
+        glide(musicGain.gain, S.musicVol * 0.32, 1.2);     // vào rất êm, không giật mình
+        s.start(); musicSrc = s;
+      }
+      function startMusic() {
+        if (!S.musicOn || musicPlaying || !ensureCtx()) return;
+        try { ctx.resume(); } catch (e) { }
+        musicPlaying = true;
+        if (musicBuf && !musicSrc) playBuf();
+      }
+      function stopMusic() {
+        musicPlaying = false;
+        if (!musicSrc) return;
+        var s = musicSrc; musicSrc = null;
+        glide(musicGain.gain, 0, 0.3);
+        setTimeout(function () { try { s.stop(); } catch (e) { } }, 1600);
+      }
+      function duck(ms) {
+        if (!duckGain) return;
+        glide(duckGain.gain, 0.3, 0.08);
+        clearTimeout(duck._t);
+        duck._t = setTimeout(function () { glide(duckGain.gain, 1, 0.5); }, ms || 1400);
+      }
+      function sfx(kind, i) {
+        if (!S.sfxOn || !ensureCtx()) return;
+        var key = kind === 'block' ? 'block' + ((i || 0) % PENTA.length) : kind;
+        if (!SFX[key]) return;
+        if (SFXBUF[key]) { var s = ctx.createBufferSource(); s.buffer = SFXBUF[key]; s.connect(sfxGain); s.start(); }
+        else SFX[key][1](ctx, sfxGain, ctx.currentTime + 0.02);
+        if (key === 'yay' || key === 'finish') duck(key === 'finish' ? 2600 : 1500);
+      }
+
+      /* ── Giọng đọc: chỉ dùng giọng tiếng Việt CÓ SẴN trong máy.
+         Không có thì bỏ qua phần đọc, chữ vẫn hiện đủ — đọc tiếng Việt bằng
+         giọng nước ngoài nghe sai, bé càng khó hiểu. ── */
+      var viVoice = null, viVoices = [];
+      function loadVoices() {
+        try {
+          var vs = window.speechSynthesis.getVoices() || [];
+          viVoices = vs.filter(function (v) { return /^vi\b|^vi-/i.test(v.lang || '') || /vietnam/i.test((v.name || '') + (v.lang || '')); });
+          viVoice = viVoices[0] || null;
+        } catch (e) { viVoice = null; }
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        loadVoices();
+        try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) { }
+      }
+      function speak(text) {
+        if (!S.sfxOn || !S.voiceOn || !viVoice || !('speechSynthesis' in window)) return;
+        try {
+          var u = new SpeechSynthesisUtterance(String(text));
+          u.voice = viVoice; u.lang = viVoice.lang || 'vi-VN';
+          u.rate = S.rate; u.pitch = 1.1; u.volume = Math.max(0.15, S.sfxVol);
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+        } catch (e) { }
+      }
+      /* Có tên bé thì thỉnh thoảng gọi tên — tài liệu nhắc nhiều về cá nhân hoá */
+      function withName(s) {
+        if (!S.name) return s;
+        return (Math.random() < 0.45) ? s.replace(/Bạn/, S.name).replace(/bạn/, S.name) : s;
+      }
+
+      /* ── 4. LỚP TƯƠNG THÍCH: giữ nguyên tên hàm game cũ đang gọi ─────── */
+      var CHEERS = CFG.cheers || ['Đúng rồi! Bạn giỏi quá!', 'Chính xác! Tuyệt vời!', 'Đúng rồi! Bạn làm tốt lắm!'];
+      var cheerIdx = 0;
+      function playCorrect() { sfx('yay'); speak(withName(CHEERS[cheerIdx++ % CHEERS.length])); }
+      function playWrong() { sfx('soft'); speak(CFG.wrongSay || 'Chưa đúng rồi.'); }
+      function playFinish() { sfx('finish'); }
+      function playRoundStart() { sfx('connect'); }
+      function playStep(i) { sfx('block', i); }
+      /* note() cũ: một số chỗ trong game gọi thẳng để kêu tiếng nhỏ khi bấm */
+      function note(freq, at, dur, vol, type, dest) {
+        if (!ctx || !freq) return;
+        tone(ctx, dest || sfxGain, freq, at || (ctx.currentTime + 0.02), dur || 0.2, vol || 0.1, { type: type });
+      }
+
+      function setSoundLabel() {
+        var q = function (id) { return document.getElementById(id); };
+        if (q('soundIcon')) q('soundIcon').innerHTML = window.ico ? ico(S.sfxOn ? 'bell' : 'bell-off', 19) : (S.sfxOn ? '🔔' : '🔕');
+        if (q('soundText')) q('soundText').textContent = 'Âm thanh: ' + (S.sfxOn ? 'Bật' : 'Tắt');
+        if (q('musicIcon')) q('musicIcon').innerHTML = window.ico ? ico(S.musicOn ? 'music' : 'music-off', 19) : (S.musicOn ? '🎵' : '🔇');
+        if (q('musicText')) q('musicText').textContent = 'Nhạc: ' + (S.musicOn ? 'Bật' : 'Tắt');
+      }
+      function toggleSound() {
+        S.sfxOn = !S.sfxOn; save(); setSoundLabel();
+        if (S.sfxOn) sfx('tap'); else { try { speechSynthesis.cancel(); } catch (e) { } }
+      }
+      function toggleMusic() {
+        S.musicOn = !S.musicOn; save(); setSoundLabel();
+        if (S.musicOn) startMusic(); else stopMusic();
+      }
+
+      /* ── 5. SỔ SAO — tiến bộ nhìn thấy được, cộng dồn qua nhiều buổi ──── */
+      function addStars(n) {
+        n = Math.max(0, Math.round(n || 0));
+        if (!n) return;
+        S.stars += n;
+        var d = DKEY(); S.days[d] = (S.days[d] || 0) + n;
+        var keys = Object.keys(S.days);
+        if (keys.length > 400) { keys.sort(); keys.slice(0, keys.length - 400).forEach(function (x) { delete S.days[x]; }); }
+        save(); sfx('star'); paintStars();
+      }
+      function starsToday() { return S.days[DKEY()] || 0; }
+      function paintStars() {
+        var el = document.getElementById('kitStars');
+        if (!el) return;
+        el.innerHTML = '<span class="kit-star">⭐</span><b>' + S.stars + '</b>'
+          + '<small>sao đã gom' + (starsToday() ? ' · hôm nay +' + starsToday() : '') + '</small>';
+      }
+
+      /* ── 6. MÀN CÀI ĐẶT ───────────────────────────────────────────────── */
+      var THEMES = [['sky', 'Xanh biển'], ['leaf', 'Xanh lá'], ['sun', 'Vàng nắng'], ['plum', 'Tím nhạt']];
+      function row(label, note, inner) {
+        return '<div class="kit-row"><div class="kit-lab">' + label + (note ? '<small>' + note + '</small>' : '') + '</div><div class="kit-ctl">' + inner + '</div></div>';
+      }
+      function chips(name, cur, items) {
+        return '<div class="kit-chips" role="radiogroup">' + items.map(function (it) {
+          return '<button type="button" role="radio" aria-checked="' + (String(cur) === String(it[0])) + '" class="kit-chip' + (String(cur) === String(it[0]) ? ' on' : '') + '" data-n="' + name + '" data-v="' + it[0] + '">' + it[1] + '</button>';
+        }).join('') + '</div>';
+      }
+      function openSettings() {
+        var w = document.getElementById('kitSheet');
+        if (!w) { w = document.createElement('div'); w.id = 'kitSheet'; document.body.appendChild(w); }
+        var qc = CFG.qcount ? row('Số câu mỗi bài', 'Bé mau mệt thì chọn ít câu lại.', chips('qcount', S.qcount || CFG.qcount, [[10, '10 câu'], [15, '15 câu'], [20, '20 câu']])) : '';
+        w.className = 'open';
+        w.innerHTML = '<div class="kit-back" data-close="1"></div><div class="kit-sheet" role="dialog" aria-modal="true" aria-label="Cài đặt">'
+          + '<div class="kit-head"><h2>⚙️ Cài đặt</h2><button type="button" class="kit-x" data-close="1" aria-label="Đóng cài đặt">✕</button></div>'
+          + '<div class="kit-body">'
+          + row('Tên bé', 'Cú sẽ gọi tên bé khi khen.', '<input id="kName" type="text" maxlength="16" placeholder="Ví dụ: Khôi" value="' + String(S.name).replace(/"/g, '&quot;') + '">')
+          + row('Nhạc nền', 'Kéo sang trái cho nhỏ lại.', '<label class="kit-sw"><input id="kMus" type="checkbox"' + (S.musicOn ? ' checked' : '') + '><span></span></label><input id="kMusV" class="kit-range" type="range" min="0" max="100" value="' + Math.round(S.musicVol * 100) + '" aria-label="Âm lượng nhạc nền">')
+          + row('Tiếng trong game', 'Tiếng khen, tiếng bấm.', '<label class="kit-sw"><input id="kSfx" type="checkbox"' + (S.sfxOn ? ' checked' : '') + '><span></span></label><input id="kSfxV" class="kit-range" type="range" min="0" max="100" value="' + Math.round(S.sfxVol * 100) + '" aria-label="Âm lượng tiếng trong game">')
+          + row('Giọng đọc', viVoice ? 'Máy này có giọng tiếng Việt.' : 'Máy này chưa có giọng tiếng Việt — chữ vẫn hiện đủ.', '<label class="kit-sw"><input id="kVoice" type="checkbox"' + (S.voiceOn ? ' checked' : '') + (viVoice ? '' : ' disabled') + '><span></span></label>'
+            + chips('rate', S.rate, [[0.8, 'Chậm'], [0.9, 'Vừa'], [1, 'Nhanh']]))
+          + row('Cỡ chữ', '', chips('text', S.text, [['md', 'Vừa'], ['lg', 'Lớn'], ['xl', 'Rất lớn']]))
+          + row('Chuyển động', 'Bé nhạy cảm thì chọn Tắt.', chips('motion', S.motion, [['gentle', 'Nhẹ'], ['off', 'Tắt']]))
+          + row('Màu chủ đề', '', chips('theme', S.theme, THEMES.map(function (t) { return [t[0], '<i class="kit-sw-' + t[0] + '"></i>' + t[1]]; })))
+          + qc
+          + '<div class="kit-row"><div class="kit-lab">Sổ sao<small>Sao gom được qua tất cả các buổi chơi.</small></div><div class="kit-ctl"><b class="kit-big">⭐ ' + S.stars + '</b><button type="button" class="kit-mini" id="kReset">Đặt lại</button></div></div>'
+          + '</div><div class="kit-foot"><button type="button" class="kit-done" data-close="1">Xong</button></div></div>';
+
+        w.onclick = function (e) {
+          if (e.target.getAttribute && e.target.getAttribute('data-close')) closeSettings();
+          var c = e.target.closest ? e.target.closest('.kit-chip') : null;
+          if (c) {
+            var n = c.getAttribute('data-n'), v = c.getAttribute('data-v');
+            S[n] = (n === 'rate' || n === 'qcount') ? +v : v;
+            save(); applyLook(); openSettings();
+            if (n === 'qcount' && CFG.onQCount) CFG.onQCount(S.qcount);
+            sfx('tap');
+          }
+        };
+        var g = function (id) { return document.getElementById(id); };
+        g('kName').oninput = function () { S.name = this.value.trim(); save(); };
+        g('kMus').onchange = function () { S.musicOn = this.checked; save(); setSoundLabel(); if (S.musicOn) startMusic(); else stopMusic(); };
+        g('kMusV').oninput = function () {
+          S.musicVol = this.value / 100; save();
+          if (musicGain && musicPlaying) glide(musicGain.gain, S.musicVol * 0.32, 0.1);
+        };
+        g('kSfx').onchange = function () { S.sfxOn = this.checked; save(); setSoundLabel(); if (S.sfxOn) sfx('tap'); };
+        g('kSfxV').oninput = function () { S.sfxVol = this.value / 100; save(); if (sfxGain) glide(sfxGain.gain, S.sfxVol, 0.05); };
+        g('kSfxV').onchange = function () { sfx('tap'); };
+        var armed = false;
+        g('kReset').onclick = function () {
+          if (!armed) { armed = true; this.textContent = 'Bấm lần nữa'; return; }
+          S.stars = 0; S.days = {}; save(); paintStars(); openSettings();
+        };
+      }
+      function closeSettings() {
+        var w = document.getElementById('kitSheet');
+        if (w) { w.className = ''; w.innerHTML = ''; }
+      }
+
+      /* ── 7. GẮN VÀO TRANG ─────────────────────────────────────────────── */
+      function mount() {
+        applyLook();
+        var bar = document.querySelector('.topbar');
+        if (bar && !document.getElementById('kitGear')) {
+          var b = document.createElement('button');
+          b.className = 'iconbtn'; b.id = 'kitGear'; b.type = 'button';
+          b.setAttribute('aria-label', 'Mở cài đặt');
+          b.innerHTML = (window.ico ? ico('settings', 19) : '<span>⚙️</span>') + '<span class="lbl">Cài đặt</span>';
+          b.onclick = function () { ensureCtx(); openSettings(); };
+          bar.appendChild(b);
+        }
+        /* sổ sao trên màn hình đầu */
+        var home = document.getElementById('screenStart') || document.getElementById('screenHome');
+        if (home && !document.getElementById('kitStars')) {
+          var s = document.createElement('div');
+          s.id = 'kitStars'; s.className = 'kit-stars';
+          home.insertBefore(s, home.firstChild);
+        }
+        paintStars();
+        setSoundLabel();
+        if (S.musicOn) startMusic();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+      else mount();
+
+      /* trình duyệt chỉ cho phát tiếng sau khi người dùng chạm — mở ở lần chạm đầu */
+      function unlock() { ensureCtx(); if (ctx) { try { ctx.resume(); } catch (e) { } } if (S.musicOn) startMusic(); }
+      document.addEventListener('pointerdown', unlock, { once: true });
+      document.addEventListener('keydown', unlock, { once: true });
+
+      /* ── 8. XUẤT RA NGOÀI (giữ đúng tên cũ để code game chạy nguyên) ──── */
+      window.KIT = { S: S, save: save, sfx: sfx, addStars: addStars, stars: function () { return S.stars; }, open: openSettings, qcount: function (d) { return S.qcount || d; } };
+      window.N = N;
+      window.ensureCtx = ensureCtx; window.note = note; window.tone = tone; window.bell = bell; window.sfx = sfx;
+      window.startMusic = startMusic; window.stopMusic = stopMusic; window.duck = duck;
+      window.speak = speak; window.loadVoices = loadVoices;
+      window.playCorrect = playCorrect; window.playWrong = playWrong; window.playFinish = playFinish;
+      window.playRoundStart = playRoundStart; window.playStep = playStep;
+      window.toggleMusic = toggleMusic; window.toggleSound = toggleSound; window.setSoundLabel = setSoundLabel;
+      Object.defineProperty(window, 'sfxOn', { get: function () { return S.sfxOn; }, set: function (v) { S.sfxOn = v; save(); } });
+      Object.defineProperty(window, 'musicOn', { get: function () { return S.musicOn; }, set: function (v) { S.musicOn = v; save(); } });
+      Object.defineProperty(window, 'audioCtx', { get: function () { return ctx; } });
+    })();
+  </script>
+
+  <!-- ══ GAME 04 ══════════════════════════════════════════════════════ -->
+  <script>
+    /* ═══════════════════════════════════════════════════════════════════
+       HÌNH VẼ — tất cả là SVG nằm trong file, không tải ảnh từ đâu cả.
+       Con Cú và bảng màu lấy nguyên từ Game 05 để bé gặp lại đúng người
+       bạn cũ, không phải làm quen nhân vật mới.
+       ═══════════════════════════════════════════════════════════════════ */
+    const C = {
+      ink: '#2E3D50', line: '#DCD2C0', accent: '#4B7BA8', ok: '#5B9E7E', yel: '#E4B84D',
+      red: '#CE5540', pink: '#E39AA6', brown: '#A9743F', brownD: '#8B5D31', cream: '#F4EFE6',
+      sky: '#E6F0F7', purple: '#8E7CC3', skin: '#F6D7B0', hair: '#5A4636', green: '#7DB26A'
+    };
+    const icon = inner => '<svg viewBox="0 0 100 100" aria-hidden="true">' + inner + '</svg>';
+
+    /* owl(mood, {dx,dy,point}) — dx/dy: hướng mắt (-1..1) · point: 'L'|'R' giơ cánh chỉ */
+    function owl(mood, o) {
+      o = o || {};
+      const happy = mood === 'happy', soft = mood === 'soft';
+      const dx = (o.dx || 0) * 5, dy = (o.dy || 0) * 4;
+      let s = '<svg viewBox="-18 -4 136 118" aria-hidden="true">';
+      s += '<ellipse cx="50" cy="106" rx="30" ry="6" fill="url(#aGround)"/>';
+      s += '<g filter="url(#aSoft)">';
+      s += '<ellipse cx="50" cy="62" rx="34" ry="38" fill="' + C.brown + '"/>';
+      s += '<ellipse cx="50" cy="70" rx="23" ry="27" fill="' + C.cream + '"/>';
+      const up = (o.dy || 0) < 0;
+      if (o.point === 'L') s += '<ellipse cx="2" cy="' + (up ? 40 : 70) + '" rx="22" ry="7.5" fill="' + C.brownD + '" transform="rotate(' + (up ? 32 : -28) + ' 2 ' + (up ? 40 : 70) + ')"/>';
+      else s += '<path d="M16 52 q-10 22 6 38 q6 -20 4 -34 Z" fill="' + C.brownD + '"/>';
+      if (o.point === 'R') s += '<ellipse cx="98" cy="' + (up ? 40 : 70) + '" rx="22" ry="7.5" fill="' + C.brownD + '" transform="rotate(' + (up ? -32 : 28) + ' 98 ' + (up ? 40 : 70) + ')"/>';
+      else s += '<path d="M84 52 q10 22 -6 38 q-6 -20 -4 -34 Z" fill="' + C.brownD + '"/>';
+      s += '<path d="M22 28 q6 -14 16 -4 Z" fill="' + C.brownD + '"/><path d="M78 28 q-6 -14 -16 -4 Z" fill="' + C.brownD + '"/>';
+      s += '<circle cx="37" cy="44" r="14" fill="#fff"/><circle cx="63" cy="44" r="14" fill="#fff"/>';
+      const ey = (happy ? 41 : 44) + dy;
+      s += '<circle cx="' + (37 + dx) + '" cy="' + ey + '" r="6" fill="' + C.ink + '"/><circle cx="' + (63 + dx) + '" cy="' + ey + '" r="6" fill="' + C.ink + '"/>';
+      s += '<circle cx="' + (39 + dx) + '" cy="' + (ey - 2) + '" r="2" fill="#fff"/><circle cx="' + (65 + dx) + '" cy="' + (ey - 2) + '" r="2" fill="#fff"/>';
+      if (happy) s += '<path d="M28 36 q9 -6 18 -1 M54 35 q9 -5 18 1" stroke="' + C.brownD + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+      if (soft) s += '<path d="M28 34 q9 3 18 1 M54 35 q9 -2 18 -1" stroke="' + C.brownD + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M50 52 l-7 8 h14 Z" fill="' + C.yel + '"/>';
+      s += '<path d="M40 98 h8 M52 98 h8" stroke="' + C.yel + '" stroke-width="5" stroke-linecap="round"/>';
+      s += '<ellipse cx="50" cy="56" rx="34" ry="42" fill="url(#aShine)"/>';
+      s += '</g>';
+      if (happy) s += '<g stroke="' + C.yel + '" stroke-width="2.6" stroke-linecap="round"><line x1="10" y1="24" x2="3" y2="20"/><line x1="8" y1="36" x2="0" y2="36"/><line x1="90" y1="24" x2="97" y2="20"/><line x1="92" y1="36" x2="100" y2="36"/></g>';
+      return s + '</svg>';
+    }
+
+    /* ── Hình mở đầu: Cú đứng cạnh đồng hồ, có mặt trời và mặt trăng ── */
+    function heroArt() {
+      let s = '<svg viewBox="0 0 180 136" aria-hidden="true">';
+      s += '<circle cx="26" cy="22" r="13" fill="' + C.yel + '" opacity=".92"/>';
+      s += '<g stroke="' + C.yel + '" stroke-width="2.6" stroke-linecap="round" opacity=".8">';
+      s += '<line x1="26" y1="2" x2="26" y2="6"/><line x1="26" y1="38" x2="26" y2="42"/>';
+      s += '<line x1="6" y1="22" x2="10" y2="22"/><line x1="42" y1="22" x2="46" y2="22"/>';
+      s += '<line x1="12" y1="8" x2="15" y2="11"/><line x1="37" y1="33" x2="40" y2="36"/></g>';
+      s += '<path d="M160 12 a13 13 0 1 0 0 22 a16 16 0 1 1 0 -22 Z" fill="#B5A7DE" opacity=".9"/>';
+      s += '<g filter="url(#aSoftS)" opacity=".95"><circle cx="152" cy="46" r="2" fill="#B5A7DE"/><circle cx="168" cy="44" r="1.6" fill="#B5A7DE"/></g>';
+      /* đồng hồ */
+      s += '<ellipse cx="60" cy="128" rx="30" ry="6" fill="url(#aGround)"/>';
+      s += '<g filter="url(#aSoft)">';
+      s += '<circle cx="60" cy="82" r="38" fill="#fff" stroke="' + C.line + '" stroke-width="4"/>';
+      s += '<circle cx="60" cy="82" r="31" fill="' + C.sky + '" opacity=".55"/>';
+      for (let i = 0; i < 12; i++) {
+        const a = i * 30 * Math.PI / 180;
+        const x1 = 60 + Math.sin(a) * 29, y1 = 82 - Math.cos(a) * 29;
+        const x2 = 60 + Math.sin(a) * 25, y2 = 82 - Math.cos(a) * 25;
+        s += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + C.accent + '" stroke-width="' + (i % 3 === 0 ? 3.4 : 2) + '" stroke-linecap="round" opacity="' + (i % 3 === 0 ? .95 : .5) + '"/>';
+      }
+      s += '<line x1="60" y1="82" x2="60" y2="62" stroke="' + C.ink + '" stroke-width="5" stroke-linecap="round"/>';
+      s += '<line x1="60" y1="82" x2="80" y2="90" stroke="' + C.accent + '" stroke-width="3.6" stroke-linecap="round"/>';
+      s += '<circle cx="60" cy="82" r="4" fill="' + C.yel + '" stroke="#fff" stroke-width="1.6"/>';
+      s += '<circle cx="60" cy="74" r="34" fill="url(#aShine)"/>';
+      s += '</g>';
+      /* Cú nhỏ bên phải */
+      s += '<g transform="translate(104 48) scale(.62)">';
+      s += '<ellipse cx="50" cy="106" rx="28" ry="6" fill="url(#aGround)"/>';
+      s += '<g filter="url(#aSoft)">';
+      s += '<ellipse cx="50" cy="62" rx="34" ry="38" fill="' + C.brown + '"/>';
+      s += '<ellipse cx="50" cy="70" rx="23" ry="27" fill="' + C.cream + '"/>';
+      s += '<path d="M16 52 q-10 22 6 38 q6 -20 4 -34 Z" fill="' + C.brownD + '"/>';
+      s += '<path d="M84 52 q10 22 -6 38 q-6 -20 -4 -34 Z" fill="' + C.brownD + '"/>';
+      s += '<path d="M22 28 q6 -14 16 -4 Z" fill="' + C.brownD + '"/><path d="M78 28 q-6 -14 -16 -4 Z" fill="' + C.brownD + '"/>';
+      s += '<circle cx="37" cy="44" r="14" fill="#fff"/><circle cx="63" cy="44" r="14" fill="#fff"/>';
+      s += '<circle cx="37" cy="41" r="6" fill="' + C.ink + '"/><circle cx="63" cy="41" r="6" fill="' + C.ink + '"/>';
+      s += '<circle cx="39" cy="39" r="2" fill="#fff"/><circle cx="65" cy="39" r="2" fill="#fff"/>';
+      s += '<path d="M28 36 q9 -6 18 -1 M54 35 q9 -5 18 1" stroke="' + C.brownD + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M50 52 l-7 8 h14 Z" fill="' + C.yel + '"/>';
+      s += '<path d="M40 98 h8 M52 98 h8" stroke="' + C.yel + '" stroke-width="5" stroke-linecap="round"/>';
+      s += '<ellipse cx="50" cy="56" rx="34" ry="42" fill="url(#aShine)"/>';
+      s += '</g></g>';
+      return s + '</svg>';
+    }
+
+    /* ── Đồng hồ kim ─────────────────────────────────────────────────
+       h: giờ 1..12 · m: phút 0..59 · o.hl: 'h'|'m' tô đậm kim đang kéo
+       Có số từ 1 đến 12 để bé đọc được, kim giờ ngắn và dày, kim phút
+       dài và mảnh — đúng cách phân biệt mà sách dạy giờ hay dùng. ─── */
+    function clockFace(h, m, o) {
+      o = o || {};
+      const R = 100, cx = 110, cy = 110;
+      let s = '<svg viewBox="0 0 220 220" aria-hidden="true">';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fff" stroke="' + C.line + '" stroke-width="7"/>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R - 12) + '" fill="' + C.sky + '" opacity=".4"/>';
+      /* vạch phút */
+      for (let i = 0; i < 60; i++) {
+        if (i % 5 === 0) continue;
+        const a = i * 6 * Math.PI / 180;
+        s += '<line x1="' + (cx + Math.sin(a) * (R - 13)).toFixed(1) + '" y1="' + (cy - Math.cos(a) * (R - 13)).toFixed(1)
+          + '" x2="' + (cx + Math.sin(a) * (R - 8)).toFixed(1) + '" y2="' + (cy - Math.cos(a) * (R - 8)).toFixed(1)
+          + '" stroke="' + C.accent + '" stroke-width="1.8" opacity=".32"/>';
+      }
+      /* số giờ */
+      for (let i = 1; i <= 12; i++) {
+        const a = i * 30 * Math.PI / 180;
+        s += '<line x1="' + (cx + Math.sin(a) * (R - 14)).toFixed(1) + '" y1="' + (cy - Math.cos(a) * (R - 14)).toFixed(1)
+          + '" x2="' + (cx + Math.sin(a) * (R - 6)).toFixed(1) + '" y2="' + (cy - Math.cos(a) * (R - 6)).toFixed(1)
+          + '" stroke="' + C.accent + '" stroke-width="3.6" stroke-linecap="round"/>';
+        s += '<text x="' + (cx + Math.sin(a) * (R - 29)).toFixed(1) + '" y="' + (cy - Math.cos(a) * (R - 29) + 8).toFixed(1)
+          + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="800" fill="' + C.ink + '">' + i + '</text>';
+      }
+      const ma = m * 6 * Math.PI / 180;
+      const ha = ((h % 12) * 30 + m * 0.5) * Math.PI / 180;
+      const hw = o.hl === 'h' ? 12 : 9, mw = o.hl === 'm' ? 8 : 6;
+      const hc = o.hl === 'h' ? C.red : C.ink, mc = o.hl === 'm' ? C.red : C.accent;
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.sin(ha) * 52).toFixed(1) + '" y2="' + (cy - Math.cos(ha) * 52).toFixed(1)
+        + '" stroke="' + hc + '" stroke-width="' + hw + '" stroke-linecap="round"/>';
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.sin(ma) * 80).toFixed(1) + '" y2="' + (cy - Math.cos(ma) * 80).toFixed(1)
+        + '" stroke="' + mc + '" stroke-width="' + mw + '" stroke-linecap="round"/>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="7.5" fill="' + C.yel + '" stroke="#fff" stroke-width="3"/>';
+      s += '<circle cx="' + cx + '" cy="' + (cy - 14) + '" r="' + R + '" fill="url(#aShine)"/>';
+      return s + '</svg>';
+    }
+
+    /* ── Tờ tiền ────────────────────────────────────────────────────
+       Vẽ TƯỢNG TRƯNG: khung màu gần giống tờ thật + con số lớn + chữ
+       "đồng". Cố ý KHÔNG vẽ lại hoa văn hay chân dung trên tờ tiền. ── */
+    function billSvg(v, col) {
+      const txt = fmt(v);
+      let s = '<svg viewBox="0 0 200 104" aria-hidden="true">';
+      s += '<rect x="2" y="2" width="196" height="100" rx="9" fill="' + col + '"/>';
+      s += '<rect x="9" y="9" width="182" height="86" rx="6" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>';
+      s += '<g stroke="#fff" opacity=".17" stroke-width="1.4" fill="none">';
+      for (let i = 0; i < 7; i++) s += '<path d="M' + (14 + i * 5) + ' 94 q24 -42 ' + (52 - i * 2) + ' -84"/>';
+      s += '</g>';
+      s += '<circle cx="163" cy="52" r="23" fill="#fff" opacity=".16"/>';
+      s += '<circle cx="163" cy="52" r="23" fill="none" stroke="#fff" stroke-width="1.6" opacity=".4"/>';
+      s += '<text x="22" y="62" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="800" fill="#fff">' + txt + '</text>';
+      s += '<text x="23" y="82" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#fff" opacity=".9">đồng</text>';
+      s += '<rect x="2" y="2" width="196" height="54" rx="9" fill="url(#aShine)"/>';
+      return s + '</svg>';
+    }
+
+    /* ── Sáu khuôn mặt cảm xúc ──────────────────────────────────────── */
+    function faceSvg(kind, col) {
+      let s = '<svg viewBox="0 0 100 100" aria-hidden="true">';
+      s += '<circle cx="50" cy="50" r="40" fill="' + col + '" filter="url(#aSoftS)"/>';
+      s += '<circle cx="50" cy="50" r="40" fill="url(#aShine)"/>';
+      const E = (lx, rx, y, r) => '<circle cx="' + lx + '" cy="' + y + '" r="' + r + '" fill="#fff"/><circle cx="' + rx + '" cy="' + y + '" r="' + r + '" fill="#fff"/>';
+      const B = d => '<path d="' + d + '" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+      if (kind === 'happy') { s += E(36, 64, 42, 5.5) + B('M32 62 q18 16 36 0'); s += '<circle cx="24" cy="56" r="6" fill="#fff" opacity=".28"/><circle cx="76" cy="56" r="6" fill="#fff" opacity=".28"/>'; }
+      else if (kind === 'ok') { s += E(36, 64, 43, 5.5) + B('M36 65 h28'); }
+      else if (kind === 'sad') { s += E(36, 64, 44, 5.5) + B('M34 70 q16 -13 32 0') + B('M28 33 q8 -4 15 1 M57 34 q7 -5 15 -1'); }
+      else if (kind === 'angry') { s += E(36, 64, 46, 5.5) + B('M34 70 q16 -11 32 0') + B('M27 33 q9 5 15 9 M58 42 q6 -4 15 -9'); }
+      else if (kind === 'worry') { s += E(36, 64, 44, 5.5) + B('M36 68 q8 -6 14 0 q6 6 14 0') + B('M28 32 q8 -5 15 0'); }
+      else { /* tired */ s += B('M29 42 q7 5 14 0 M57 42 q7 5 14 0') + B('M37 68 h26'); s += '<path d="M72 26 q7 -6 12 0 q-7 2 -12 7 q7 -1 12 -3" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>'; }
+      return s + '</svg>';
+    }
+
+    /* ── Vòng thở ──────────────────────────────────────────────────── */
+    function breathSvg() {
+      const R = 82, CIR = (2 * Math.PI * R).toFixed(1);
+      let s = '<svg viewBox="0 0 220 220" aria-hidden="true">';
+      s += '<circle cx="110" cy="110" r="' + R + '" fill="none" stroke="' + C.line + '" stroke-width="11"/>';
+      s += '<circle id="bRing" cx="110" cy="110" r="' + R + '" fill="none" stroke="' + C.accent + '" stroke-width="11"'
+        + ' stroke-linecap="round" stroke-dasharray="' + CIR + '" stroke-dashoffset="' + CIR + '" transform="rotate(-90 110 110)"/>';
+      s += '<circle id="bBall" cx="110" cy="110" r="40" fill="' + C.accent + '" opacity=".22"/>';
+      s += '<circle id="bBall2" cx="110" cy="110" r="26" fill="' + C.accent + '" opacity=".4"/>';
+      s += '<circle cx="110" cy="96" r="' + R + '" fill="url(#aShine)" pointer-events="none"/>';
+      return s + '</svg>';
+    }
+
+    /* ── Vòng chờ: khoanh màu vơi dần, không đếm giật, không reo báo ── */
+    function waitSvg() {
+      const R = 84, CIR = (2 * Math.PI * R).toFixed(1);
+      let s = '<svg viewBox="0 0 220 220" aria-hidden="true">';
+      s += '<circle cx="110" cy="110" r="' + R + '" fill="#fff" stroke="' + C.line + '" stroke-width="13"/>';
+      s += '<circle id="wRing" cx="110" cy="110" r="' + R + '" fill="none" stroke="' + C.accent + '" stroke-width="13"'
+        + ' stroke-dasharray="' + CIR + '" stroke-dashoffset="0" transform="rotate(-90 110 110)"/>';
+      s += '<circle cx="110" cy="110" r="' + (R - 16) + '" fill="' + C.sky + '" opacity=".4"/>';
+      s += '<g id="wIco" transform="translate(110 110)"></g>';
+      return s + '</svg>';
+    }
+
+    /* ── Tháp vòng: chơi theo lượt, mỗi lượt xếp thêm một vòng ────────
+       Có con Cú đứng bên cạnh — phải NHÌN THẤY người mình đang chờ thì
+       việc chờ mới có nghĩa. Tới lượt bé thì Cú ngồi yên nhìn sang;
+       tới lượt Cú thì Cú giơ cánh về phía tháp. ───────────────────── */
+    function towerSvg(rings, mine) {
+      const COLS = [C.red, C.yel, C.ok, C.accent, C.purple, C.pink, C.brown, C.green, '#C08A3C', '#6E7FA8'];
+      let s = '<svg viewBox="0 0 268 182" aria-hidden="true">';
+      s += '<ellipse cx="92" cy="166" rx="64" ry="9" fill="url(#aGround)"/>';
+      s += '<rect x="24" y="152" width="136" height="12" rx="6" fill="' + C.brownD + '" filter="url(#aSoftS)"/>';
+      s += '<rect x="87" y="34" width="10" height="120" rx="5" fill="' + C.brown + '"/>';
+      for (let i = 0; i < rings.length; i++) {
+        const w = 114 - i * 8, y = 140 - i * 12;
+        s += '<rect x="' + (92 - w / 2) + '" y="' + y + '" width="' + w + '" height="11" rx="5.5" fill="'
+          + COLS[rings[i] % COLS.length] + '" filter="url(#aSoftS)"/>';
+        s += '<rect x="' + (92 - w / 2) + '" y="' + y + '" width="' + w + '" height="5" rx="2.5" fill="#fff" opacity=".22"/>';
+      }
+      s += '<circle cx="92" cy="32" r="9" fill="' + C.yel + '" filter="url(#aSoftS)"/>';
+      s += '<circle cx="89" cy="29" r="3" fill="#fff" opacity=".5"/>';
+      /* Cú đứng bên phải, mắt nhìn về phía tháp */
+      s += '<g transform="translate(173 86) scale(.72)">'
+        + owl(mine ? 'normal' : 'happy', { dx: -1 }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')
+        + '</g>';
+      return s + '</svg>';
+    }
+
+    /* ── Hình nhỏ cho các thẻ tình huống ngày Tết ────────────────────── */
+    const SCENEPIC = {
+      family: icon('<ellipse cx="50" cy="92" rx="34" ry="5" fill="url(#aGround)"/><g filter="url(#aSoftS)">'
+        + '<circle cx="30" cy="40" r="13" fill="' + C.skin + '"/><path d="M17 40 a13 13 0 0 1 26 0 Z" fill="#B9B3AA"/>'
+        + '<path d="M18 88 v-24 q0 -12 12 -12 q12 0 12 12 v24 Z" fill="' + C.accent + '"/>'
+        + '<circle cx="70" cy="40" r="13" fill="' + C.skin + '"/><path d="M57 40 a13 13 0 0 1 26 0 Z" fill="#CFC9C0"/>'
+        + '<path d="M58 88 v-24 q0 -12 12 -12 q12 0 12 12 v24 Z" fill="' + C.red + '"/>'
+        + '<circle cx="50" cy="60" r="10" fill="' + C.skin + '"/><path d="M40 60 a10 10 0 0 1 20 0 Z" fill="' + C.hair + '"/>'
+        + '<path d="M41 88 v-18 q0 -9 9 -9 q9 0 9 9 v18 Z" fill="' + C.yel + '"/></g>'),
+      door: icon('<ellipse cx="50" cy="92" rx="32" ry="5" fill="url(#aGround)"/><g filter="url(#aSoftS)">'
+        + '<rect x="14" y="16" width="40" height="72" rx="4" fill="' + C.brown + '"/>'
+        + '<rect x="20" y="22" width="28" height="60" rx="3" fill="' + C.brownD + '"/>'
+        + '<circle cx="47" cy="54" r="3.4" fill="' + C.yel + '"/>'
+        + '<circle cx="74" cy="40" r="12" fill="' + C.skin + '"/><path d="M62 40 a12 12 0 0 1 24 0 Z" fill="' + C.hair + '"/>'
+        + '<path d="M62 88 v-22 q0 -11 12 -11 q12 0 12 11 v22 Z" fill="' + C.ok + '"/>'
+        + '<rect x="64" y="60" width="18" height="13" rx="2.5" fill="' + C.red + '"/>'
+        + '<path d="M73 60 v13 M64 66 h18" stroke="' + C.yel + '" stroke-width="2.4"/></g>'),
+      envelope: icon('<ellipse cx="50" cy="88" rx="30" ry="5" fill="url(#aGround)"/><g filter="url(#aSoft)">'
+        + '<rect x="22" y="26" width="56" height="54" rx="5" fill="' + C.red + '"/>'
+        + '<path d="M22 31 l28 20 l28 -20" fill="none" stroke="#fff" stroke-width="2.4" opacity=".55"/>'
+        + '<circle cx="50" cy="60" r="13" fill="' + C.yel + '" opacity=".9"/>'
+        + '<path d="M50 50 l3.2 6.8 l7.4 1 l-5.4 5.2 l1.4 7.3 l-6.6 -3.6 l-6.6 3.6 l1.4 -7.3 l-5.4 -5.2 l7.4 -1 Z" fill="#fff" opacity=".85"/>'
+        + '<rect x="22" y="26" width="56" height="30" rx="5" fill="url(#aShine)"/></g>'),
+      noisy: icon('<g filter="url(#aSoftS)"><circle cx="50" cy="54" r="24" fill="' + C.skin + '"/>'
+        + '<path d="M26 54 a24 24 0 0 1 48 0 Z" fill="' + C.hair + '"/>'
+        + '<path d="M40 56 q4 4 8 0 M54 56 q4 4 8 0" stroke="' + C.ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        + '<path d="M42 70 q8 -6 16 0" stroke="' + C.ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        + '<ellipse cx="25" cy="56" rx="6" ry="8" fill="' + C.skin + '"/><ellipse cx="75" cy="56" rx="6" ry="8" fill="' + C.skin + '"/></g>'
+        + '<g stroke="' + C.red + '" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".75">'
+        + '<path d="M12 40 q-6 14 0 28"/><path d="M4 32 q-9 22 0 44"/>'
+        + '<path d="M88 40 q6 14 0 28"/><path d="M96 32 q9 22 0 44"/></g>'),
+      food: icon('<ellipse cx="50" cy="86" rx="34" ry="5" fill="url(#aGround)"/><g filter="url(#aSoft)">'
+        + '<ellipse cx="50" cy="66" rx="34" ry="12" fill="#fff" stroke="' + C.line + '" stroke-width="3"/>'
+        + '<ellipse cx="50" cy="62" rx="25" ry="9" fill="' + C.cream + '"/>'
+        + '<circle cx="40" cy="58" r="7" fill="' + C.green + '"/><circle cx="54" cy="56" r="8" fill="' + C.red + '"/>'
+        + '<circle cx="63" cy="61" r="6" fill="' + C.yel + '"/></g>'
+        + '<g stroke="' + C.ink + '" stroke-width="3" stroke-linecap="round" opacity=".5"><line x1="16" y1="26" x2="16" y2="48"/><line x1="24" y1="26" x2="24" y2="48"/></g>'),
+      turns: icon('<ellipse cx="50" cy="90" rx="36" ry="5" fill="url(#aGround)"/><g filter="url(#aSoftS)">'
+        + '<circle cx="28" cy="42" r="12" fill="' + C.skin + '"/><path d="M16 42 a12 12 0 0 1 24 0 Z" fill="' + C.hair + '"/>'
+        + '<path d="M16 86 v-22 q0 -11 12 -11 q12 0 12 11 v22 Z" fill="' + C.accent + '"/>'
+        + '<circle cx="72" cy="42" r="12" fill="' + C.skin + '"/><path d="M60 42 a12 12 0 0 1 24 0 Z" fill="#6B5444"/>'
+        + '<path d="M60 86 v-22 q0 -11 12 -11 q12 0 12 11 v22 Z" fill="' + C.ok + '"/>'
+        + '<circle cx="50" cy="64" r="11" fill="' + C.red + '"/>'
+        + '<path d="M40 60 q10 6 20 0" stroke="#fff" stroke-width="2.6" fill="none" opacity=".8"/></g>')
+    };
+
+    /* ═══════════════════════════════════════════════════════════════════
+       NỘI DUNG — tách riêng khỏi phần chạy để bố mẹ sửa được dễ dàng.
+       Muốn thêm một việc vào lịch: thêm một dòng vào ACT rồi đưa mã việc
+       đó vào SCHED. Không cần sửa chỗ nào khác.
+       ═══════════════════════════════════════════════════════════════════ */
+
+    /* mã việc: [tên hiện ra, icon] */
+    const ACT = {
+      wake: ['Thức dậy', 'sunrise'],
+      toilet: ['Đi vệ sinh', 'droplets'],
+      teeth: ['Đánh răng', 'toothbrush'],
+      wash: ['Rửa mặt', 'droplets'],
+      dress: ['Mặc quần áo', 'shirt'],
+      pj: ['Mặc đồ ngủ', 'moon'],
+      breakfast: ['Ăn sáng', 'soup'],
+      bag: ['Chuẩn bị cặp sách', 'backpack'],
+      gotoschool: ['Đi đến trường', 'bus'],
+      inclass: ['Học trong lớp', 'graduation-cap'],
+      lunch: ['Ăn trưa', 'utensils'],
+      nap: ['Ngủ trưa', 'bed'],
+      gohome: ['Về nhà', 'home'],
+      handwash: ['Rửa tay', 'droplets'],
+      snack: ['Ăn chiều', 'apple'],
+      homework: ['Làm bài tập', 'pencil'],
+      read: ['Đọc sách', 'book-open'],
+      playtoy: ['Chơi đồ chơi', 'gamepad-2'],
+      tv: ['Xem tivi', 'tv'],
+      help: ['Giúp bố mẹ', 'hand-heart'],
+      dinner: ['Ăn tối', 'utensils'],
+      bath: ['Đi tắm', 'bath'],
+      milk: ['Uống sữa', 'milk'],
+      story: ['Nghe kể chuyện', 'message-circle'],
+      sleep: ['Đi ngủ', 'moon'],
+      shoes: ['Mặc áo, xỏ dép', 'footprints'],
+      water: ['Mang theo bình nước', 'milk'],
+      park: ['Đi công viên', 'flower-2'],
+      market: ['Đi siêu thị', 'shopping-basket'],
+      visit: ['Đi thăm họ hàng', 'users'],
+      photo: ['Chụp ảnh cùng nhau', 'sparkles'],
+      icecream: ['Ăn kem', 'milk'],
+      swing: ['Chơi cầu trượt', 'waves'],
+      clean: ['Dọn phòng', 'brush'],
+      cook: ['Làm bánh với mẹ', 'soup'],
+      music: ['Nghe nhạc', 'music'],
+      draw: ['Vẽ tranh', 'pencil'],
+      walk: ['Đi bộ với bố', 'footprints']
+    };
+
+    /* ── Lịch bốn chế độ.
+       Mỗi chế độ đi theo MỘT CÁCH KHÁC NHAU, cố ý như vậy:
+       • school  → theo giờ, thứ tự chặt, không nhảy bước  (nhớ trình tự)
+       • play    → bé tự chọn, chỉ cố định đầu và cuối     (tập quyết định)
+       • weekend → sáng tối cố định, giữa để trống tự xếp  (tập lập kế hoạch)
+       • tet     → thẻ tình huống, trả lời rồi mới đi tiếp  (lời nói, phép tắc)
+       ─────────────────────────────────────────────────────────────────── */
+    const SCHED = {
+      school: {
+        name: 'Đi học', icon: 'backpack', nav: 'time',
+        intro: 'Ngày đi học đi theo giờ. Làm xong việc nào thì bấm Xong việc đó, theo đúng thứ tự.',
+        blocks: [
+          {
+            name: 'Buổi sáng', icon: 'sunrise', items: [
+              ['wake', '6:30'], ['toilet', ''], ['teeth', ''], ['wash', ''],
+              ['dress', ''], ['breakfast', '6:50'], ['bag', ''], ['gotoschool', '7:15']
+            ]
+          },
+          {
+            name: 'Trưa và chiều', icon: 'sun', items: [
+              ['inclass', '7:30'], ['lunch', '11:00'], ['nap', '11:40'], ['inclass', '14:00'],
+              ['gohome', '16:30'], ['handwash', ''], ['snack', '16:45'], ['playtoy', '']
+            ]
+          },
+          {
+            name: 'Buổi tối', icon: 'moon', items: [
+              ['homework', '19:00'], ['dinner', '19:30'], ['bath', '20:00'],
+              ['teeth', ''], ['story', '20:40'], ['sleep', '21:00']
+            ]
+          }
+        ]
+      },
+      play: {
+        name: 'Đi chơi', icon: 'flower-2', nav: 'choose',
+        intro: 'Đi chơi thì em được tự chọn. Nhưng trước khi đi và khi về vẫn có việc phải làm.',
+        before: ['toilet', 'water', 'shoes'],
+        choose: ['park', 'swing', 'market', 'visit', 'photo', 'icecream', 'walk', 'playtoy'],
+        pickCount: 4,
+        after: ['gohome', 'handwash']
+      },
+      weekend: {
+        name: 'Cuối tuần', icon: 'calendar-days', nav: 'plan',
+        intro: 'Sáng và tối vẫn như mọi ngày. Phần giữa ngày em tự xếp — chọn 3 việc em muốn làm.',
+        morning: [['wake', '7:30'], ['teeth', ''], ['wash', ''], ['breakfast', '8:00']],
+        palette: ['read', 'playtoy', 'draw', 'help', 'clean', 'cook', 'park', 'tv', 'homework', 'music', 'walk', 'market'],
+        slots: 3,
+        evening: [['dinner', '19:00'], ['bath', ''], ['teeth', ''], ['sleep', '21:00']]
+      },
+      tet: {
+        name: 'Lễ Tết', icon: 'party-popper', nav: 'script',
+        intro: 'Ngày Tết nhà đông người và nhiều chuyện lạ. Mỗi thẻ là một tình huống — em chọn cách làm đúng.',
+        scenes: [
+          {
+            pic: 'family',
+            q: 'Sáng mùng Một, em gặp ông bà. Em nói gì trước?',
+            opts: [
+              ['Con chúc ông bà năm mới nhiều sức khoẻ ạ.', 1, 'Đúng rồi. Ngày Tết mình chúc trước, rồi mới nói chuyện khác.'],
+              ['Ông bà có bao đỏ cho con không?', 0, 'Chưa đúng. Mình chúc trước đã, không hỏi bao đỏ trước.'],
+              ['Đi vào phòng chơi luôn.', 0, 'Chưa đúng. Gặp ông bà thì mình chào và chúc Tết trước.']
+            ]
+          },
+          {
+            pic: 'door',
+            q: 'Có khách đến nhà chúc Tết. Em làm gì?',
+            opts: [
+              ['Đứng dậy, chào khách, rồi mời khách ngồi.', 1, 'Đúng rồi. Chỉ cần chào một câu là khách đã rất vui.'],
+              ['Cứ ngồi xem tivi, không nói gì.', 0, 'Chưa đúng. Có khách thì mình chào, dù chỉ một câu ngắn.'],
+              ['Chạy ra xem khách mang gì đến.', 0, 'Chưa đúng. Mình chào khách trước, không xem quà trước.']
+            ]
+          },
+          {
+            pic: 'envelope',
+            q: 'Em được cho một bao đỏ. Em nói gì?',
+            opts: [
+              ['Con cảm ơn ạ.', 1, 'Đúng rồi. Nhận bằng hai tay và nói cảm ơn là đủ.'],
+              ['Mở ra xem bên trong bao nhiêu tiền.', 0, 'Chưa đúng. Mình cảm ơn trước, để dành mở sau, lúc không có khách.'],
+              ['Sao ít thế ạ?', 0, 'Chưa đúng. Nói như vậy làm người cho buồn. Chỉ cần cảm ơn.']
+            ]
+          },
+          {
+            pic: 'noisy',
+            q: 'Nhà đông người, ồn quá, em bắt đầu thấy khó chịu. Em làm gì?',
+            opts: [
+              ['Nói với bố mẹ: con cần nghỉ một chút, rồi vào phòng yên tĩnh.', 1, 'Đúng rồi. Biết xin nghỉ trước khi quá tải là một việc rất giỏi.'],
+              ['Hét lên cho mọi người im.', 0, 'Chưa đúng. Hét không làm bớt ồn. Mình xin bố mẹ cho nghỉ một chút.'],
+              ['Chịu đựng cho đến khi khóc.', 0, 'Chưa đúng. Không cần chịu đến lúc đó. Nói sớm thì dễ hơn nhiều.']
+            ]
+          },
+          {
+            pic: 'food',
+            q: 'Ở nhà họ hàng, có món em không thích ăn. Em nói gì?',
+            opts: [
+              ['Con cảm ơn, con ăn ít thôi ạ.', 1, 'Đúng rồi. Từ chối nhẹ nhàng vẫn là lịch sự.'],
+              ['Món này dở lắm, con không ăn.', 0, 'Chưa đúng. Nói vậy làm người nấu buồn. Mình từ chối nhẹ hơn.'],
+              ['Đẩy đĩa ra xa và quay mặt đi.', 0, 'Chưa đúng. Mình nói bằng lời, không đẩy đĩa.']
+            ]
+          },
+          {
+            pic: 'turns',
+            q: 'Mấy anh chị em cùng chơi một món. Chưa tới lượt em. Em làm gì?',
+            opts: [
+              ['Chờ, và đếm thầm cho đến lượt mình.', 1, 'Đúng rồi. Chờ khó, nhưng chờ xong thì ai cũng được chơi.'],
+              ['Giành lấy vì em muốn chơi ngay.', 0, 'Chưa đúng. Giành thì các bạn không chơi với mình nữa.'],
+              ['Khóc để được chơi trước.', 0, 'Chưa đúng. Mình nói ra là muốn chơi, rồi chờ tới lượt.']
+            ]
+          }
+        ]
+      }
+    };
+
+    /* khi lịch đổi — tập chấp nhận chuyện ngoài dự tính */
+    const SURPRISE = [
+      ['Hôm nay cô cho về sớm', 'clock'],
+      ['Hôm nay nhà mình đi khám sức khoẻ', 'help-circle'],
+      ['Hôm nay trời mưa, không ra sân', 'cloud-rain'],
+      ['Hôm nay có khách đến nhà', 'users'],
+      ['Hôm nay mất điện một lúc', 'lightbulb'],
+      ['Hôm nay bà đến chơi', 'hand-heart']
+    ];
+
+    /* ── Phần 2 · việc thật, từng bước một ───────────────────────────── */
+    const TASKS = [
+      {
+        id: 'teeth', name: 'Đánh răng', icon: 'toothbrush', steps: [
+          ['Lấy bàn chải và cốc nước', 'toothbrush'],
+          ['Bóp một chút kem lên bàn chải', 'droplets'],
+          ['Chải mặt ngoài của răng', 'toothbrush'],
+          ['Chải mặt trong của răng', 'toothbrush'],
+          ['Chải nhẹ lên lưỡi', 'smile'],
+          ['Súc miệng và rửa bàn chải', 'waves']
+        ]
+      },
+      {
+        id: 'hands', name: 'Rửa tay', icon: 'droplets', steps: [
+          ['Mở vòi nước', 'droplets'],
+          ['Làm ướt hai bàn tay', 'waves'],
+          ['Xoa xà phòng cho có bọt', 'sparkles'],
+          ['Chà hai lòng bàn tay và kẽ ngón', 'hand'],
+          ['Rửa cho hết xà phòng', 'droplets'],
+          ['Lau tay cho thật khô', 'bath']
+        ]
+      },
+      {
+        id: 'dress', name: 'Mặc đồ đi học', icon: 'shirt', steps: [
+          ['Cởi đồ ngủ, để vào giỏ', 'moon'],
+          ['Mặc áo lót', 'shirt'],
+          ['Mặc áo đồng phục, cài nút', 'shirt'],
+          ['Mặc quần, kéo khoá', 'shirt'],
+          ['Xỏ tất rồi xỏ giày', 'footprints']
+        ]
+      },
+      {
+        id: 'bag', name: 'Chuẩn bị cặp sách', icon: 'backpack', steps: [
+          ['Xem thời khoá biểu hôm nay', 'calendar'],
+          ['Lấy sách vở đúng môn', 'book-open'],
+          ['Cho hộp bút vào cặp', 'pencil'],
+          ['Cho bình nước vào cặp', 'milk'],
+          ['Kéo khoá cặp lại', 'backpack']
+        ]
+      },
+      {
+        id: 'table', name: 'Dọn bàn ăn', icon: 'utensils', steps: [
+          ['Lau bàn cho sạch', 'brush'],
+          ['Đặt bát cho từng người', 'soup'],
+          ['Đặt thìa và đũa', 'utensils'],
+          ['Rót nước vào ly', 'milk'],
+          ['Mời cả nhà ăn cơm', 'message-circle']
+        ]
+      },
+      {
+        id: 'bath', name: 'Đi tắm', icon: 'bath', steps: [
+          ['Lấy quần áo sạch và khăn', 'shirt'],
+          ['Mở nước, thử cho vừa ấm', 'droplets'],
+          ['Xả nước cho ướt người', 'waves'],
+          ['Xoa xà phòng và gội đầu', 'sparkles'],
+          ['Rửa cho hết xà phòng', 'droplets'],
+          ['Lau khô rồi mặc quần áo', 'bath']
+        ]
+      },
+      {
+        id: 'water', name: 'Rót nước uống', icon: 'milk', steps: [
+          ['Lấy một cái ly ra', 'milk'],
+          ['Mở nắp bình nước', 'droplets'],
+          ['Rót từ từ, chỉ rót nửa ly', 'waves'],
+          ['Đóng nắp bình lại', 'droplets'],
+          ['Uống, rồi để ly vào bồn', 'check']
+        ]
+      },
+      {
+        id: 'bed', name: 'Trước khi đi ngủ', icon: 'moon', steps: [
+          ['Dọn đồ chơi vào hộp', 'gamepad-2'],
+          ['Đi vệ sinh', 'droplets'],
+          ['Đánh răng', 'toothbrush'],
+          ['Mặc đồ ngủ', 'shirt'],
+          ['Tắt đèn, lên giường', 'moon']
+        ]
+      }
+    ];
+
+    /* ── Phần 3 · tiền Việt Nam ──────────────────────────────────────
+       Vẽ tượng trưng: hình chữ nhật có SỐ và chữ "đồng", màu gần giống
+       tờ thật để bé nhận ra ngoài đời. Không vẽ lại hoa văn hay chân
+       dung trên tờ tiền thật. ─────────────────────────────────────── */
+    const BILLS = [
+      [1000, '#9C8468'], [2000, '#8E7E6B'], [5000, '#6E7FA8'], [10000, '#A9705C'],
+      [20000, '#7FA0C0'], [50000, '#C08A9C'], [100000, '#6F9A7E'],
+      [200000, '#A96B62'], [500000, '#5E92A0']
+    ];
+    /* những tờ dùng khi gom tiền và đi mua — bỏ tờ quá lớn cho dễ */
+    const SMALL = [1000, 2000, 5000, 10000, 20000, 50000];
+
+    const SHOP = [
+      ['Bánh mì', 'soup', 15000], ['Hộp sữa', 'milk', 8000], ['Quả táo', 'apple', 12000],
+      ['Cục gôm', 'pencil', 3000], ['Cây bút', 'pencil', 6000], ['Quyển vở', 'notebook', 10000],
+      ['Que kem', 'milk', 7000], ['Gói bánh', 'shopping-basket', 14000], ['Chai nước', 'droplets', 5000],
+      ['Hộp bút chì màu', 'pencil', 35000], ['Cuốn truyện', 'book-open', 25000], ['Ổ bánh ngọt', 'soup', 20000]
+    ];
+
+    /* ── Phần 4 · cảm xúc và cách làm cho dịu lại ────────────────────── */
+    const FEELS = [
+      {
+        id: 'happy', name: 'Vui', face: 'happy', col: '#5B9E7E',
+        say: 'Em đang vui. Vui thì nên để người khác vui cùng.',
+        tips: ['Kể cho bố mẹ nghe chuyện làm em vui', 'Vẽ lại điều làm em vui', 'Chơi tiếp một lúc nữa']
+      },
+      {
+        id: 'ok', name: 'Bình thường', face: 'ok', col: '#4B7BA8',
+        say: 'Em đang bình thường. Vậy là ổn rồi.',
+        tips: ['Chọn một việc trong lịch hôm nay', 'Đọc sách một lúc', 'Giúp bố mẹ một việc nhỏ']
+      },
+      {
+        id: 'sad', name: 'Buồn', face: 'sad', col: '#6E7FA8',
+        say: 'Em đang buồn. Buồn thì không phải giấu đi.',
+        tips: ['Nói với bố mẹ: con đang buồn', 'Ôm gấu bông một lúc', 'Thở năm nhịp cho dịu lại']
+      },
+      {
+        id: 'angry', name: 'Giận', face: 'angry', col: '#CE5540',
+        say: 'Em đang giận. Giận không sao, nhưng mình không đánh và không hét.',
+        tips: ['Thở năm nhịp trước đã', 'Đi ra chỗ yên tĩnh một chút', 'Nói: con đang giận, con cần nghỉ']
+      },
+      {
+        id: 'worry', name: 'Lo', face: 'worry', col: '#C08A3C',
+        say: 'Em đang lo. Lo thường là vì chưa biết sắp tới có gì.',
+        tips: ['Nói ra điều em đang lo', 'Xem lại lịch hôm nay cho rõ', 'Thở năm nhịp cho dịu lại']
+      },
+      {
+        id: 'tired', name: 'Mệt', face: 'tired', col: '#8A99AC',
+        say: 'Em đang mệt. Mệt thì cần nghỉ, không phải cố thêm.',
+        tips: ['Nghỉ năm phút, không làm gì cả', 'Uống một ly nước', 'Nói với bố mẹ: con mệt rồi']
+      }
+    ];
+
+    /* ═══════════════════════════════════════════════════════════════════
+       KHUNG CHUNG — chuyển màn, màn hình đầu, và các hàm dùng ở mọi phần
+       ═══════════════════════════════════════════════════════════════════ */
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    const rnd = n => Math.floor(Math.random() * n);
+    const pickOne = a => a[rnd(a.length)];
+    function shuffled(a) {
+      const b = a.slice();
+      for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = b[i]; b[i] = b[j]; b[j] = t; }
+      return b;
+    }
+    /* trộn cho CHẮC CHẮN khác thứ tự đúng — bé xếp sẵn đúng thì không học được gì */
+    function reshuffle(a) {
+      if (a.length < 2) return a.slice();
+      let b = shuffled(a), guard = 0;
+      while (b.every((x, i) => x === a[i]) && guard++ < 30) b = shuffled(a);
+      return b;
+    }
+
+    /* icon trong khung tròn */
+    const aIcon = (n, sz) => ico(n, sz || 24);
+
+    /* ── Kho riêng của game này (lịch bố mẹ sửa, nhật ký cảm xúc) ───── */
+    const G4KEY = 'nfy_g4_v1';
+    let G4 = { sched: {}, feel: {}, taskDone: {}, bestTurn: 0, breaths: 0 };
+    try { const r = localStorage.getItem(G4KEY); if (r) { const o = JSON.parse(r); for (const k in o) G4[k] = o[k]; } } catch (e) { }
+    function g4save() { try { localStorage.setItem(G4KEY, JSON.stringify(G4)); } catch (e) { } }
+    const today = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+
+    /* ── Chuyển màn ──────────────────────────────────────────────────── */
+    const SCREENS = { home: 'screenHome', sched: 'screenSched', steps: 'screenSteps', clock: 'screenClock', calm: 'screenCalm' };
+    let cur = 'home';
+    function go(name) {
+      stopAllTimers();
+      cur = name;
+      for (const k in SCREENS) $(SCREENS[k]).classList.toggle('hide', k !== name);
+      $('homeBtn').classList.toggle('hide', name === 'home');
+      if (name === 'sched') m1render();
+      if (name === 'steps') m2render();
+      if (name === 'clock') m3render();
+      if (name === 'calm') m4render();
+      window.scrollTo({ top: 0, behavior: KIT.S.motion === 'off' ? 'auto' : 'smooth' });
+    }
+
+    /* mọi phần có hẹn giờ phải dừng khi rời màn — không để tiếng chạy sau lưng */
+    const TIMERS = [];
+    function later(fn, ms) { const t = setTimeout(fn, ms); TIMERS.push(t); return t; }
+    function stopAllTimers() {
+      while (TIMERS.length) clearTimeout(TIMERS.pop());
+      if (typeof m4stop === 'function') m4stop();
+    }
+
+    /* ── Mảnh HTML dùng lại ──────────────────────────────────────────── */
+    const fbHtml = (ok, t) => '<div class="fb ' + (ok ? 'ok' : 'no') + '" role="status">' + ico(ok ? 'check' : 'help-circle', 22) + '<span>' + t + '</span></div>';
+    const progHtml = (done, all, lab) =>
+      '<div class="progtxt">' + (lab || ('Xong ' + done + ' / ' + all)) + '</div>'
+      + '<div class="prog"><i style="width:' + (all ? Math.round(done / all * 100) : 0) + '%"></i></div>';
+    function endHtml(title, text, stars, backAct) {
+      return '<div class="card endcard">'
+        + '<div class="pic">' + owl('happy') + '</div>'
+        + '<h3>' + title + '</h3><p>' + text + '</p>'
+        + (stars ? '<div class="starline">' + ico('star', 22) + 'Được ' + stars + ' sao</div>' : '')
+        + '<div class="rowbtns" style="justify-content:center">'
+        + '<button type="button" class="bigbtn" data-a="' + backAct + '">' + ico('rotate-ccw', 22) + 'Làm nữa</button>'
+        + '<button type="button" class="ghostbtn" data-a="home">' + ico('home', 20) + 'Trang đầu</button>'
+        + '</div></div>';
+    }
+    const optsHtml = list => '<div class="opts" role="group">' + list.map((o, i) =>
+      '<button type="button" class="opt" data-a="' + o.a + '" data-v="' + i + '">' + ico(o.icon || 'chevron-right', 22) + '<span>' + o.t + '</span></button>'
+    ).join('') + '</div>';
+
+    /* ── Bấm chỗ nào cũng đi qua đây — không dùng onclick trong HTML ── */
+    const ACT_FN = {};
+    document.addEventListener('click', function (e) {
+      const t = e.target.closest ? e.target.closest('[data-a]') : null;
+      if (!t || t.disabled) return;
+      const a = t.getAttribute('data-a');
+      if (ACT_FN[a]) { ACT_FN[a](t.getAttribute('data-v'), t); }
+    });
+    ACT_FN['home'] = () => { sfx('tap'); go('home'); };
+
+    /* ── Màn hình đầu ────────────────────────────────────────────────── */
+    const HUB = [
+      ['sched', 'Lịch một ngày', 'Hôm nay có những việc gì, theo thứ tự nào. Đi học, đi chơi, cuối tuần, lễ Tết.', 'calendar-days', ''],
+      ['steps', 'Làm theo từng bước', 'Đánh răng, rửa tay, chuẩn bị cặp sách — sắp đúng thứ tự rồi làm thật.', 'list-checks', 'c2'],
+      ['clock', 'Đồng hồ và tiền', 'Xem giờ, đặt kim, đọc tờ tiền, gom cho đủ và đi mua hàng.', 'clock', 'c3'],
+      ['calm', 'Bình tĩnh và chờ', 'Thở cho dịu lại, nói ra cảm xúc, tập chờ và chơi theo lượt.', 'heart', 'c4']
+    ];
+    function homeRender() {
+      $('hubGrid').innerHTML = HUB.map(h =>
+        '<button type="button" class="hubcard ' + h[4] + '" data-a="goto" data-v="' + h[0] + '">'
+        + '<span class="hi">' + ico(h[3], 27) + '</span>'
+        + '<span><b>' + h[1] + '</b><small>' + h[2] + '</small></span></button>'
+      ).join('');
+      $('homeNote').innerHTML = ico('lightbulb', 20)
+        + '<span><b>Bố mẹ:</b> lịch sửa được cho đúng nhà mình — vào <b>Lịch một ngày → Bố mẹ sửa lịch</b>. '
+        + 'Cỡ chữ, âm lượng, số câu mỗi bài nằm ở nút <b>Cài đặt</b> phía trên.</span>';
+    }
+    ACT_FN['goto'] = v => { sfx('tap'); go(v); };
+
+    /* ── Khởi động ───────────────────────────────────────────────────── */
+    function init() {
+      $('heroArt').innerHTML = heroArt();
+      $('h1ico').innerHTML = ico('calendar-days', 22);
+      $('homeIcon').innerHTML = ico('home', 19);
+      $('s1ico').innerHTML = ico('calendar-days', 26);
+      $('s2ico').innerHTML = ico('list-checks', 26);
+      $('s3ico').innerHTML = ico('clock', 26);
+      $('s4ico').innerHTML = ico('heart', 26);
+      $('homeBtn').onclick = () => { sfx('tap'); go('home'); };
+      $('musicBtn').onclick = toggleMusic;
+      $('soundBtn').onclick = toggleSound;
+      homeRender();
+      setSoundLabel();
+      loadVoices();
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       PHẦN 1 · LỊCH MỘT NGÀY
+       Bốn chế độ đi theo bốn cách khác nhau — cố ý như vậy:
+         đi học  → theo giờ, thứ tự chặt       (nhớ trình tự)
+         đi chơi → bé tự chọn giữa hai đầu cố định (tập quyết định)
+         cuối tuần → sáng tối cố định, giữa tự xếp (tập lập kế hoạch)
+         lễ Tết  → thẻ tình huống, nói đúng câu   (phép tắc, lời nói)
+       Thêm nút "Hôm nay đổi lịch": chèn một việc ngoài dự tính vào giữa,
+       để bé tập chuyện quen nhất của đời sống — lịch không bao giờ y hệt.
+       ═══════════════════════════════════════════════════════════════════ */
+    let M1 = { mode: 'school', view: 'run', block: 0, phase: 0, picks: [], slots: [], extra: null, scene: 0, ans: -1, quiz: null, editMode: 'school', addTo: null };
+
+    /* tiến trình trong NGÀY — làm xong buổi sáng, chiều mở lại vẫn thấy */
+    function dayStore() {
+      if (!G4.day || G4.day.date !== today()) G4.day = { date: today(), done: {} };
+      return G4.day.done;
+    }
+    const dkey = () => M1.mode + '.' + (M1.mode === 'school' ? 'b' + M1.block : 'p' + M1.phase);
+    function isDone(i) { const d = dayStore()[dkey()]; return !!(d && d[i]); }
+    function setDone(i) { const s = dayStore(); (s[dkey()] = s[dkey()] || {})[i] = 1; g4save(); }
+    function clearDone() { delete dayStore()[dkey()]; g4save(); }
+
+    /* lấy danh sách một mục — có bản bố mẹ sửa thì dùng bản đó */
+    function listOf(mode, key) {
+      const ov = G4.sched[mode] && G4.sched[mode][key];
+      if (ov) return ov.map(x => x.slice());
+      const S = SCHED[mode];
+      if (mode === 'school') return S.blocks[+key.slice(1)].items.map(x => x.slice());
+      if (mode === 'play') return (S[key] || []).map(a => [a, '']);
+      if (mode === 'weekend') return key === 'palette' ? S.palette.map(a => [a, '']) : S[key].map(x => x.slice());
+      return [];
+    }
+    function setList(mode, key, items) {
+      G4.sched[mode] = G4.sched[mode] || {};
+      G4.sched[mode][key] = items.map(x => x.slice());
+      g4save();
+    }
+    /* các mục bố mẹ sửa được, theo từng chế độ */
+    function editKeys(mode) {
+      if (mode === 'school') return SCHED.school.blocks.map((b, i) => ['b' + i, b.name, true]);
+      if (mode === 'play') return [['before', 'Trước khi đi', false], ['choose', 'Những việc để em chọn', false], ['after', 'Khi về nhà', false]];
+      if (mode === 'weekend') return [['morning', 'Buổi sáng', true], ['palette', 'Những việc để em xếp', false], ['evening', 'Buổi tối', true]];
+      return [];
+    }
+
+    /* ── Khung chung của phần 1 ──────────────────────────────────────── */
+    function m1render() {
+      const tabs = Object.keys(SCHED).map(k =>
+        '<button type="button" class="tab' + (M1.view === 'run' && M1.mode === k ? ' on' : '') + '" data-a="m1mode" data-v="' + k + '">'
+        + ico(SCHED[k].icon, 20) + SCHED[k].name + '</button>').join('')
+        + '<button type="button" class="tab' + (M1.view === 'quiz' ? ' on' : '') + '" data-a="m1quiz">' + ico('help-circle', 20) + 'Đố trình tự</button>'
+        + '<button type="button" class="tab' + (M1.view === 'edit' ? ' on' : '') + '" data-a="m1edit">' + ico('wrench', 20) + 'Bố mẹ sửa lịch</button>';
+      $('schedTabs').innerHTML = tabs;
+      if (M1.view === 'quiz') return m1quizRender();
+      if (M1.view === 'edit') return m1editRender();
+      const nav = SCHED[M1.mode].nav;
+      if (nav === 'time') return m1time();
+      if (nav === 'choose') return m1choose();
+      if (nav === 'plan') return m1plan();
+      return m1script();
+    }
+    ACT_FN['m1mode'] = v => { sfx('tap'); M1.mode = v; M1.view = 'run'; M1.block = 0; M1.phase = 0; M1.picks = []; M1.slots = []; M1.extra = null; M1.scene = 0; M1.ans = -1; m1render(); };
+    ACT_FN['m1quiz'] = () => { sfx('tap'); M1.view = 'quiz'; M1.quiz = null; m1render(); };
+    ACT_FN['m1edit'] = () => { sfx('tap'); M1.view = 'edit'; M1.addTo = null; m1render(); };
+
+    const introHtml = t => '<div class="note">' + ico('lightbulb', 20) + '<span>' + t + '</span></div>';
+
+    /* một hàng việc trong dòng thời gian */
+    function rowHtml(it, i, state, tag) {
+      const a = ACT[it[0]] || ['Việc', 'check'];
+      return '<div class="tlrow ' + state + '">'
+        + '<span class="tm">' + (it[1] || '') + '</span>'
+        + '<span class="ai">' + ico(state === 'done' ? 'check' : a[1], 24) + '</span>'
+        + '<span class="nm">' + esc(a[0]) + '</span>'
+        + (tag ? '<span class="tag">' + tag + '</span>' : '')
+        + (state === 'now' ? '<button type="button" class="dobtn" data-a="m1do" data-v="' + i + '">' + ico('check', 20) + 'Xong</button>' : '')
+        + '</div>';
+    }
+
+    /* ── Đi học: theo giờ, không nhảy bước ───────────────────────────── */
+    function m1items() {
+      let items = M1.mode === 'school' ? listOf('school', 'b' + M1.block) : (M1.runList || []);
+      if (M1.extra) { items = items.slice(); items.splice(M1.extra.at, 0, [M1.extra.act, '']); }
+      return items;
+    }
+    function m1time() {
+      const S = SCHED.school, items = m1items();
+      const nowIdx = items.findIndex((_, i) => !isDone(i));
+      const done = items.filter((_, i) => isDone(i)).length;
+      let h = '<div class="blockbar">' + S.blocks.map((b, i) => {
+        const bd = dayStore()['school.b' + i], all = listOf('school', 'b' + i).length;
+        const full = bd && Object.keys(bd).length >= all;
+        return '<button type="button" class="bb' + (i === M1.block ? ' on' : '') + (full ? ' done' : '') + '" data-a="m1blk" data-v="' + i + '">'
+          + ico(full ? 'check' : b.icon, 20) + b.name + '</button>';
+      }).join('') + '</div>';
+      h += introHtml(M1.extra ? '<b>Lịch hôm nay có thay đổi:</b> ' + esc(M1.extra.why)
+        + '. Không sao cả — mình làm theo lịch mới, các việc khác vẫn như cũ.' : S.intro);
+      h += progHtml(done, items.length, 'Xong ' + done + ' / ' + items.length + ' việc của ' + S.blocks[M1.block].name.toLowerCase());
+      if (nowIdx < 0) {
+        h += endHtml('Xong ' + S.blocks[M1.block].name.toLowerCase() + '!',
+          'Em đã làm hết các việc, đúng thứ tự. ' + (M1.block < 2 ? 'Buổi sau còn chờ em nữa.' : 'Hết một ngày đi học rồi.'),
+          0, 'm1again')
+          + (M1.block < 2 ? '<div class="rowbtns" style="justify-content:center"><button type="button" class="bigbtn" data-a="m1blk" data-v="' + (M1.block + 1) + '">'
+            + ico('arrow-right', 22) + S.blocks[M1.block + 1].name + '</button></div>' : '');
+        $('schedBody').innerHTML = h;
+        return;
+      }
+      h += '<div class="tl">' + items.map((it, i) =>
+        rowHtml(it, i, isDone(i) ? 'done' : (i === nowIdx ? 'now' : 'wait'),
+          M1.extra && i === M1.extra.at ? 'Mới' : '')).join('') + '</div>';
+      h += '<div class="rowbtns">'
+        + (M1.extra ? '' : '<button type="button" class="ghostbtn" data-a="m1surprise">' + ico('shuffle', 20) + 'Hôm nay đổi lịch</button>')
+        + '<button type="button" class="ghostbtn" data-a="m1reset">' + ico('rotate-ccw', 20) + 'Làm lại buổi này</button></div>';
+      $('schedBody').innerHTML = h;
+    }
+    ACT_FN['m1blk'] = v => { sfx('tap'); M1.block = +v; M1.extra = null; m1render(); };
+    ACT_FN['m1reset'] = () => { sfx('tap'); clearDone(); M1.extra = null; m1render(); };
+    ACT_FN['m1again'] = () => { sfx('tap'); clearDone(); M1.extra = null; M1.phase = 0; M1.picks = []; M1.slots = []; M1.scene = 0; M1.ans = -1; m1render(); };
+    ACT_FN['m1surprise'] = () => {
+      const items = M1.mode === 'school' ? listOf('school', 'b' + M1.block) : (M1.runList || []);
+      const first = items.findIndex((_, i) => !isDone(i));
+      if (first < 0) return;
+      const s = pickOne(SURPRISE);
+      M1.extra = { at: first + 1 + rnd(Math.max(1, items.length - first - 1)), act: null, why: s[0] };
+      /* việc mới: lấy một việc có thật trong kho, gắn lời giải thích */
+      const map = { 'Hôm nay cô cho về sớm': 'gohome', 'Hôm nay nhà mình đi khám sức khoẻ': 'shoes', 'Hôm nay trời mưa, không ra sân': 'read', 'Hôm nay có khách đến nhà': 'help', 'Hôm nay mất điện một lúc': 'story', 'Hôm nay bà đến chơi': 'visit' };
+      M1.extra.act = map[s[0]] || 'read';
+      sfx('pop'); speak('Lịch hôm nay có thay đổi. ' + s[0] + '. Không sao, mình làm theo lịch mới nhé.');
+      m1render();
+    };
+    ACT_FN['m1do'] = v => {
+      const i = +v, items = m1items();
+      setDone(i);
+      playStep(i);
+      const left = items.filter((_, k) => !isDone(k)).length;
+      if (left === 0) {
+        playFinish();
+        KIT.addStars(2);
+        speak('Em làm xong hết rồi. Giỏi quá!');
+      }
+      m1render();
+    };
+
+    /* ── Đi chơi: em tự chọn, hai đầu vẫn cố định ───────────────────── */
+    function m1choose() {
+      const S = SCHED.play;
+      const before = listOf('play', 'before'), choose = listOf('play', 'choose'), after = listOf('play', 'after');
+      let h = introHtml(S.intro);
+      const phases = ['Trước khi đi', 'Em chọn việc muốn làm', 'Khi về nhà'];
+      h += '<div class="blockbar">' + phases.map((p, i) =>
+        '<span class="bb' + (i === M1.phase ? ' on' : '') + (i < M1.phase ? ' done' : '') + '">'
+        + ico(i < M1.phase ? 'check' : (i === 0 ? 'footprints' : i === 1 ? 'hand' : 'home'), 20) + p + '</span>').join('') + '</div>';
+
+      if (M1.phase === 0 || M1.phase === 2) {
+        M1.runList = (M1.phase === 0 ? before : after);
+        const items = M1.runList;
+        const nowIdx = items.findIndex((_, i) => !isDone(i));
+        h += progHtml(items.filter((_, i) => isDone(i)).length, items.length);
+        if (nowIdx < 0) {
+          if (M1.phase === 0) { h += '<div class="rowbtns" style="justify-content:center"><button type="button" class="bigbtn" data-a="m1next">' + ico('arrow-right', 22) + 'Đi chơi thôi</button></div>'; }
+          else { h += endHtml('Một buổi đi chơi trọn vẹn!', 'Em đã chuẩn bị trước khi đi, tự chọn việc muốn làm, và về nhà làm nốt việc cuối. Đó là cách người lớn đi chơi.', 0, 'm1again'); }
+        } else {
+          h += '<div class="tl">' + items.map((it, i) => rowHtml(it, i, isDone(i) ? 'done' : (i === nowIdx ? 'now' : 'wait'))).join('') + '</div>';
+        }
+        $('schedBody').innerHTML = h;
+        return;
+      }
+      /* phase 1: bảng chọn */
+      h += progHtml(M1.picks.length, S.pickCount, 'Em đã chọn ' + M1.picks.length + ' / ' + S.pickCount + ' việc');
+      h += '<div class="pickgrid">' + choose.map((it, i) => {
+        const a = ACT[it[0]], used = M1.picks.indexOf(i) >= 0;
+        return '<button type="button" class="pick' + (used ? ' used' : '') + '" data-a="m1pick" data-v="' + i + '"' + (used ? ' disabled' : '') + '>'
+          + '<span class="ai">' + ico(used ? 'check' : a[1], 26) + '</span><span>' + esc(a[0]) + '</span></button>';
+      }).join('') + '</div>';
+      if (M1.picks.length) {
+        h += '<div class="chain">' + M1.picks.map((p, k) =>
+          (k ? '<span class="arr">' + ico('chevron-right', 18) + '</span>' : '')
+          + '<span class="ch">' + ico(ACT[choose[p][0]][1], 18) + esc(ACT[choose[p][0]][0]) + '</span>').join('') + '</div>';
+      }
+      if (M1.picks.length >= S.pickCount) {
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m1next">' + ico('arrow-right', 22) + 'Về nhà</button></div>';
+      }
+      $('schedBody').innerHTML = h;
+    }
+    ACT_FN['m1pick'] = v => {
+      const i = +v;
+      if (M1.picks.indexOf(i) >= 0) return;
+      M1.picks.push(i); sfx('pop');
+      const a = ACT[listOf('play', 'choose')[i][0]];
+      speak('Em chọn ' + a[0]);
+      m1render();
+    };
+    ACT_FN['m1next'] = () => { sfx('connect'); M1.phase++; M1.extra = null; m1render(); };
+
+    /* ── Cuối tuần: sáng tối cố định, giữa ngày em tự xếp ────────────── */
+    function m1plan() {
+      const S = SCHED.weekend;
+      const morning = listOf('weekend', 'morning'), evening = listOf('weekend', 'evening'), pal = listOf('weekend', 'palette');
+      let h = introHtml(S.intro);
+      if (M1.phase === 0) {
+        h += '<div class="progtxt">Chọn ' + S.slots + ' việc cho phần giữa ngày — em đã xếp ' + M1.slots.length + ' / ' + S.slots + '</div>';
+        h += '<div class="slots">' + Array.from({ length: S.slots }, (_, k) => {
+          if (M1.slots[k] == null) return '<div class="slot"><span class="no">' + (k + 1) + '</span><span class="em">Còn trống — chọn một việc bên dưới</span></div>';
+          const a = ACT[pal[M1.slots[k]][0]];
+          return '<div class="slot full"><span class="no">' + (k + 1) + '</span><span class="ai">' + ico(a[1], 22) + '</span>'
+            + '<span class="nm">' + esc(a[0]) + '</span>'
+            + '<button type="button" class="xbtn" data-a="m1unslot" data-v="' + k + '" aria-label="Bỏ việc này ra">' + ico('x', 20) + '</button></div>';
+        }).join('') + '</div>';
+        h += '<div class="pickgrid">' + pal.map((it, i) => {
+          const a = ACT[it[0]], used = M1.slots.indexOf(i) >= 0;
+          return '<button type="button" class="pick' + (used ? ' used' : '') + '" data-a="m1slot" data-v="' + i + '"' + (used ? ' disabled' : '') + '>'
+            + '<span class="ai">' + ico(used ? 'check' : a[1], 26) + '</span><span>' + esc(a[0]) + '</span></button>';
+        }).join('') + '</div>';
+        if (M1.slots.filter(x => x != null).length >= S.slots) {
+          h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m1runplan">' + ico('play', 22) + 'Lịch của em đã xong — bắt đầu</button></div>';
+        }
+        $('schedBody').innerHTML = h;
+        return;
+      }
+      /* phase 1: chạy cả ngày theo lịch bé vừa xếp */
+      M1.runList = morning.concat(M1.slots.map(i => [pal[i][0], '']), evening);
+      const items = m1items();
+      const nowIdx = items.findIndex((_, i) => !isDone(i));
+      const done = items.filter((_, i) => isDone(i)).length;
+      if (M1.extra) h = introHtml('<b>Lịch hôm nay có thay đổi:</b> ' + esc(M1.extra.why) + '. Lịch em xếp vẫn giữ, chỉ thêm một việc.');
+      h += progHtml(done, items.length);
+      if (nowIdx < 0) {
+        h += endHtml('Một ngày cuối tuần do em xếp!', 'Em tự chọn phần giữa ngày và làm hết. Tự lên lịch rồi làm theo lịch mình đặt ra — đó là việc khó nhất.', 0, 'm1again');
+      } else {
+        h += '<div class="tl">' + items.map((it, i) =>
+          rowHtml(it, i, isDone(i) ? 'done' : (i === nowIdx ? 'now' : 'wait'), M1.extra && i === M1.extra.at ? 'Mới' : '')).join('') + '</div>';
+        h += '<div class="rowbtns">'
+          + (M1.extra ? '' : '<button type="button" class="ghostbtn" data-a="m1surprise">' + ico('shuffle', 20) + 'Hôm nay đổi lịch</button>')
+          + '<button type="button" class="ghostbtn" data-a="m1again">' + ico('rotate-ccw', 20) + 'Xếp lại từ đầu</button></div>';
+      }
+      $('schedBody').innerHTML = h;
+    }
+    ACT_FN['m1slot'] = v => {
+      const k = M1.slots.length;
+      if (k >= SCHED.weekend.slots) return;
+      M1.slots.push(+v); sfx('pop');
+      m1render();
+    };
+    ACT_FN['m1unslot'] = v => { M1.slots.splice(+v, 1); sfx('move'); m1render(); };
+    ACT_FN['m1runplan'] = () => { sfx('connect'); clearDone(); M1.phase = 1; m1render(); };
+
+    /* ── Lễ Tết: thẻ tình huống, trả lời rồi mới đi tiếp ─────────────── */
+    function m1script() {
+      const S = SCHED.tet, sc = S.scenes[M1.scene];
+      let h = introHtml(S.intro);
+      h += progHtml(M1.scene, S.scenes.length, 'Tình huống ' + (M1.scene + 1) + ' / ' + S.scenes.length);
+      if (M1.scene >= S.scenes.length) {
+        $('schedBody').innerHTML = introHtml(S.intro) + endHtml('Em biết cách làm ngày Tết rồi!',
+          'Chúc Tết, chào khách, cảm ơn khi được cho, và biết xin nghỉ khi ồn quá. Ngày Tết sẽ dễ hơn nhiều.', 3, 'm1again');
+        return;
+      }
+      if (!M1.order) M1.order = null;
+      if (M1.ans < 0 && !M1.order) M1.order = reshuffle(sc.opts.map((_, i) => i));
+      const order = M1.order || sc.opts.map((_, i) => i);
+      h += '<div class="scene"><div class="pic">' + (SCENEPIC[sc.pic] || owl('normal')) + '</div>'
+        + '<div class="q">' + esc(sc.q) + '</div></div>';
+      h += '<div class="opts" role="group">' + order.map((oi, k) => {
+        const o = sc.opts[oi];
+        let cls = '';
+        if (M1.ans >= 0) cls = o[1] ? ' ok' : (order[M1.ans] === oi ? ' no' : '');
+        return '<button type="button" class="opt' + cls + '" data-a="m1ans" data-v="' + k + '"' + (M1.ans >= 0 ? ' disabled' : '') + '>'
+          + ico(M1.ans >= 0 ? (o[1] ? 'check' : (order[M1.ans] === oi ? 'x' : 'chevron-right')) : 'message-circle', 22)
+          + '<span>' + esc(o[0]) + '</span></button>';
+      }).join('') + '</div>';
+      if (M1.ans >= 0) {
+        const o = sc.opts[order[M1.ans]];
+        h += fbHtml(!!o[1], esc(o[2]));
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m1scenenext">' + ico('arrow-right', 22)
+          + (M1.scene + 1 >= S.scenes.length ? 'Xem kết quả' : 'Tình huống sau') + '</button></div>';
+      }
+      $('schedBody').innerHTML = h;
+    }
+    ACT_FN['m1ans'] = v => {
+      if (M1.ans >= 0) return;
+      M1.ans = +v;
+      const sc = SCHED.tet.scenes[M1.scene];
+      const ok = !!sc.opts[M1.order[M1.ans]][1];
+      if (ok) playCorrect(); else playWrong();
+      m1render();
+    };
+    ACT_FN['m1scenenext'] = () => { sfx('tap'); M1.scene++; M1.ans = -1; M1.order = null; m1render(); };
+
+    /* ── Đố trình tự: việc gì tiếp theo ──────────────────────────────── */
+    function fullDay() {
+      return listOf('school', 'b0').concat(listOf('school', 'b1'), listOf('school', 'b2')).map(x => x[0]);
+    }
+    function m1quizBuild() {
+      const day = fullDay(), n = KIT.qcount(10), qs = [];
+      const spots = shuffled(day.map((_, i) => i).filter(i => i < day.length - 1));
+      for (const i of spots) {
+        if (qs.length >= n) break;
+        const before = day[i], right = day[i + 1];
+        if (ACT[before][0] === ACT[right][0]) continue;
+        const pool = shuffled(day.filter(a => a !== right && a !== before));
+        const wrong = [];
+        for (const w of pool) { if (wrong.length >= 2) break; if (!wrong.some(x => ACT[x][0] === ACT[w][0])) wrong.push(w); }
+        if (wrong.length < 2) continue;
+        qs.push({ before: before, right: right, opts: reshuffle([right].concat(wrong)) });
+      }
+      M1.quiz = { qs: qs, i: 0, ok: 0, ans: -1 };
+    }
+    function m1quizRender() {
+      if (!M1.quiz) m1quizBuild();
+      const Q = M1.quiz;
+      if (Q.i >= Q.qs.length) {
+        const stars = Math.max(1, Math.round(Q.ok / 3));
+        if (!Q.paid) { Q.paid = 1; KIT.addStars(stars); playFinish(); }
+        $('schedBody').innerHTML = endHtml('Đúng ' + Q.ok + ' / ' + Q.qs.length + ' câu',
+          'Em nhớ được thứ tự một ngày đi học. Biết việc gì đến sau thì ít bị bất ngờ hơn nhiều.', stars, 'm1quizagain');
+        return;
+      }
+      const q = Q.qs[Q.i], a = ACT[q.before];
+      let h = introHtml('Nhớ lại lịch ngày đi học: sau mỗi việc thì làm gì?');
+      h += progHtml(Q.i, Q.qs.length, 'Câu ' + (Q.i + 1) + ' / ' + Q.qs.length + ' · đúng ' + Q.ok);
+      h += '<div class="scene"><div class="pic">' + owl(Q.ans < 0 ? 'normal' : (q.opts[Q.ans] === q.right ? 'happy' : 'soft')) + '</div>'
+        + '<div class="q">Sau khi <b>' + esc(a[0].toLowerCase()) + '</b> thì em làm gì?</div>'
+        + '<div class="sub">' + ico(a[1], 22) + '</div></div>';
+      h += '<div class="opts" role="group">' + q.opts.map((o, k) => {
+        const oa = ACT[o];
+        let cls = '';
+        if (Q.ans >= 0) cls = (o === q.right) ? ' ok' : (k === Q.ans ? ' no' : '');
+        return '<button type="button" class="opt' + cls + '" data-a="m1qans" data-v="' + k + '"' + (Q.ans >= 0 ? ' disabled' : '') + '>'
+          + ico(Q.ans >= 0 ? (o === q.right ? 'check' : (k === Q.ans ? 'x' : 'chevron-right')) : oa[1], 22)
+          + '<span>' + esc(oa[0]) + '</span></button>';
+      }).join('') + '</div>';
+      if (Q.ans >= 0) {
+        const ok = q.opts[Q.ans] === q.right;
+        h += fbHtml(ok, ok ? 'Đúng rồi. Sau <b>' + esc(ACT[q.before][0].toLowerCase()) + '</b> là <b>' + esc(ACT[q.right][0].toLowerCase()) + '</b>.'
+          : 'Chưa đúng. Sau <b>' + esc(ACT[q.before][0].toLowerCase()) + '</b> là <b>' + esc(ACT[q.right][0].toLowerCase()) + '</b>.');
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m1qnext">' + ico('arrow-right', 22) + 'Câu sau</button></div>';
+      }
+      $('schedBody').innerHTML = h;
+    }
+    ACT_FN['m1qans'] = v => {
+      const Q = M1.quiz;
+      if (Q.ans >= 0) return;
+      Q.ans = +v;
+      const ok = Q.qs[Q.i].opts[Q.ans] === Q.qs[Q.i].right;
+      if (ok) { Q.ok++; playCorrect(); } else playWrong();
+      m1quizRender();
+    };
+    ACT_FN['m1qnext'] = () => { sfx('tap'); M1.quiz.i++; M1.quiz.ans = -1; m1quizRender(); };
+    ACT_FN['m1quizagain'] = () => { sfx('tap'); M1.quiz = null; m1quizRender(); };
+
+    /* ── Bố mẹ sửa lịch ──────────────────────────────────────────────── */
+    function m1editRender() {
+      const mode = M1.editMode, keys = editKeys(mode);
+      let h = '<div class="note">' + ico('wrench', 20) + '<span><b>Phần dành cho bố mẹ.</b> Sửa cho đúng nhà mình: '
+        + 'bỏ việc không có, thêm việc còn thiếu, đổi thứ tự, đổi giờ. Lịch sửa xong lưu lại trong máy này.</span></div>';
+      h += '<div class="tabs">' + Object.keys(SCHED).map(k =>
+        '<button type="button" class="tab' + (k === mode ? ' on' : '') + '" data-a="m1emode" data-v="' + k + '">'
+        + ico(SCHED[k].icon, 20) + SCHED[k].name + '</button>').join('') + '</div>';
+      if (!keys.length) {
+        h += '<div class="card" style="padding:22px">Phần <b>Lễ Tết</b> là các thẻ tình huống có câu trả lời đúng, nên không sửa ở đây. '
+          + 'Muốn thêm tình huống của riêng nhà mình thì sửa trong mã nguồn, ở mục <code>SCHED.tet.scenes</code>.</div>';
+        $('schedBody').innerHTML = h;
+        return;
+      }
+      for (const [key, name, hasTime] of keys) {
+        const items = listOf(mode, key);
+        h += '<div class="card" style="padding:16px 18px;margin-bottom:14px">';
+        h += '<div style="font-weight:800;font-size:18px;display:flex;align-items:center;gap:9px;margin-bottom:6px">' + ico('notebook', 20) + esc(name)
+          + '<span style="font-weight:600;font-size:14.5px;color:var(--ink3)">· ' + items.length + ' việc</span></div>';
+        h += items.map((it, i) => {
+          const a = ACT[it[0]] || ['(không rõ)', 'help-circle'];
+          return '<div class="editrow"><span class="ai">' + ico(a[1], 20) + '</span>'
+            + '<span class="nm">' + esc(a[0]) + '</span>'
+            + (hasTime ? '<input class="etime" type="text" inputmode="numeric" maxlength="5" value="' + esc(it[1] || '') + '" placeholder="--:--" aria-label="Giờ của việc ' + esc(a[0]) + '" data-k="' + mode + '|' + key + '|' + i + '" style="width:76px;font:inherit;font-size:16px;text-align:center;padding:8px;border:2px solid var(--line);border-radius:10px;background:#FDFBF7;color:inherit">' : '')
+            + '<span class="swbox">'
+            + '<button type="button" class="mini" data-a="m1up" data-v="' + mode + '|' + key + '|' + i + '" aria-label="Chuyển lên">' + ico('chevron-left', 18) + '</button>'
+            + '<button type="button" class="mini" data-a="m1dn" data-v="' + mode + '|' + key + '|' + i + '" aria-label="Chuyển xuống">' + ico('chevron-right', 18) + '</button>'
+            + '<button type="button" class="mini" data-a="m1rm" data-v="' + mode + '|' + key + '|' + i + '" aria-label="Bỏ việc này">' + ico('x', 18) + '</button>'
+            + '</span></div>';
+        }).join('');
+        h += '<div class="rowbtns" style="margin-top:12px">'
+          + '<button type="button" class="ghostbtn" data-a="m1add" data-v="' + mode + '|' + key + '">' + ico('plus', 20) + 'Thêm việc</button>'
+          + '<button type="button" class="ghostbtn" data-a="m1def" data-v="' + mode + '|' + key + '">' + ico('rotate-ccw', 20) + 'Về mặc định</button></div>';
+        if (M1.addTo === mode + '|' + key) {
+          h += '<div class="pickgrid" style="margin-top:12px">' + Object.keys(ACT).map(id =>
+            '<button type="button" class="pick" data-a="m1addpick" data-v="' + mode + '|' + key + '|' + id + '">'
+            + '<span class="ai">' + ico(ACT[id][1], 24) + '</span><span>' + esc(ACT[id][0]) + '</span></button>').join('') + '</div>';
+        }
+        h += '</div>';
+      }
+      $('schedBody').innerHTML = h;
+      /* ô giờ: gõ xong là lưu luôn */
+      Array.prototype.forEach.call(document.querySelectorAll('.etime'), inp => {
+        inp.onchange = function () {
+          const [m, k, i] = this.getAttribute('data-k').split('|');
+          const items = listOf(m, k);
+          items[+i][1] = this.value.trim();
+          setList(m, k, items);
+          sfx('tap');
+        };
+      });
+    }
+    ACT_FN['m1emode'] = v => { sfx('tap'); M1.editMode = v; M1.addTo = null; m1editRender(); };
+    function editOp(v, fn) {
+      const [m, k, i] = v.split('|');
+      const items = listOf(m, k);
+      fn(items, +i);
+      setList(m, k, items);
+      sfx('move');
+      m1editRender();
+    }
+    ACT_FN['m1up'] = v => editOp(v, (a, i) => { if (i > 0) { const t = a[i - 1]; a[i - 1] = a[i]; a[i] = t; } });
+    ACT_FN['m1dn'] = v => editOp(v, (a, i) => { if (i < a.length - 1) { const t = a[i + 1]; a[i + 1] = a[i]; a[i] = t; } });
+    ACT_FN['m1rm'] = v => editOp(v, (a, i) => { if (a.length > 1) a.splice(i, 1); });
+    ACT_FN['m1add'] = v => { sfx('tap'); M1.addTo = (M1.addTo === v ? null : v); m1editRender(); };
+    ACT_FN['m1addpick'] = v => {
+      const p = v.split('|'), items = listOf(p[0], p[1]);
+      items.push([p[2], '']);
+      setList(p[0], p[1], items);
+      M1.addTo = null; sfx('pop'); m1editRender();
+    };
+    ACT_FN['m1def'] = v => {
+      const [m, k] = v.split('|');
+      if (G4.sched[m]) { delete G4.sched[m][k]; g4save(); }
+      sfx('tap'); m1editRender();
+    };
+
+    /* ═══════════════════════════════════════════════════════════════════
+       PHẦN 2 · VIỆC THEO TỪNG BƯỚC
+       Hai cách dùng, cố ý khác nhau:
+         "Sắp đúng thứ tự" → bài tập: thẻ bị trộn, bé xếp lại cho đúng.
+         "Làm thật"        → một bước MỘT MÀN, hình to, bấm Xong rồi đi tiếp.
+       Cách thứ hai mới là cái chuyển ra đời sống: bé mở điện thoại ra,
+       vừa làm vừa xem, giống bảng hình dán trong nhà vệ sinh.
+       Kéo thả được, VÀ có nút ▲▼ cho bé khó điều khiển tay.
+       ═══════════════════════════════════════════════════════════════════ */
+    let M2 = { mode: 'order', task: null, order: [], checked: false, peeked: false, step: 0 };
+
+    function m2render() {
+      let h = '<div class="tabs">'
+        + '<button type="button" class="tab' + (M2.mode === 'order' ? ' on' : '') + '" data-a="m2mode" data-v="order">' + ico('grip-vertical', 20) + 'Sắp đúng thứ tự</button>'
+        + '<button type="button" class="tab' + (M2.mode === 'do' ? ' on' : '') + '" data-a="m2mode" data-v="do">' + ico('play', 20) + 'Làm thật từng bước</button>'
+        + '</div>';
+      if (!M2.task) {
+        h += introHtml(M2.mode === 'order'
+          ? 'Chọn một việc. Các bước bị trộn lẫn — em xếp lại cho đúng thứ tự, rồi bấm Kiểm tra.'
+          : 'Chọn một việc em đang làm. Mỗi lần chỉ hiện <b>một bước</b>. Làm xong bước đó thì bấm Xong rồi.');
+        h += '<div class="taskgrid">' + TASKS.map(t => {
+          const dn = G4.taskDone[t.id];
+          return '<button type="button" class="taskcard" data-a="m2pick" data-v="' + t.id + '">'
+            + '<span class="ai">' + ico(t.icon, 24) + '</span>'
+            + '<span><b>' + esc(t.name) + '</b><small>' + t.steps.length + ' bước</small></span>'
+            + (dn ? ico('check', 22) + '' : '') + '</button>';
+        }).join('') + '</div>';
+        $('stepsBody').innerHTML = h;
+        return;
+      }
+      const T = TASKS.find(t => t.id === M2.task);
+      h += '<div class="secthead"><h2 style="font-size:22px">' + ico(T.icon, 24) + esc(T.name) + '</h2>'
+        + '<button type="button" class="ghostbtn" data-a="m2back">' + ico('arrow-left', 20) + 'Chọn việc khác</button></div>';
+      $('stepsBody').innerHTML = h + (M2.mode === 'order' ? m2orderHtml(T) : m2doHtml(T));
+      if (M2.mode === 'order' && !M2.checked) m2drag();
+    }
+    ACT_FN['m2mode'] = v => { sfx('tap'); M2.mode = v; M2.checked = false; M2.step = 0; if (M2.task) m2start(M2.task); else m2render(); };
+    ACT_FN['m2back'] = () => { sfx('tap'); M2.task = null; M2.checked = false; m2render(); };
+    ACT_FN['m2pick'] = v => { sfx('connect'); m2start(v); };
+    function m2start(id) {
+      const T = TASKS.find(t => t.id === id);
+      M2.task = id; M2.checked = false; M2.peeked = false; M2.step = 0;
+      M2.order = reshuffle(T.steps.map((_, i) => i));
+      playRoundStart();
+      m2render();
+    }
+
+    /* ── Sắp đúng thứ tự ─────────────────────────────────────────────── */
+    function m2orderHtml(T) {
+      let h = '<div class="progtxt">Xếp ' + T.steps.length + ' bước cho đúng thứ tự — kéo thẻ, hoặc bấm nút lên xuống</div>';
+      h += '<div class="steps" id="m2list">' + M2.order.map((si, pos) => {
+        const s = T.steps[si];
+        let cls = '';
+        if (M2.checked) cls = (si === pos) ? ' ok' : ' no';
+        return '<div class="step' + cls + '" data-si="' + si + '">'
+          + '<span class="gr">' + ico(M2.checked ? (si === pos ? 'check' : 'x') : 'grip-vertical', 20) + '</span>'
+          + '<span class="ai">' + ico(s[1], 22) + '</span>'
+          + '<span class="nm">' + esc(s[0]) + '</span>'
+          + (M2.checked ? '' : '<span class="ud">'
+            + '<button type="button" data-a="m2up" data-v="' + pos + '" aria-label="Chuyển bước này lên">▲</button>'
+            + '<button type="button" data-a="m2dn" data-v="' + pos + '" aria-label="Chuyển bước này xuống">▼</button></span>')
+          + '</div>';
+      }).join('') + '</div>';
+      if (!M2.checked) {
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m2check">' + ico('check', 22) + 'Kiểm tra</button>'
+          + '<button type="button" class="ghostbtn" data-a="m2shuffle">' + ico('shuffle', 20) + 'Trộn lại</button></div>';
+      } else {
+        const right = M2.order.filter((si, pos) => si === pos).length;
+        const all = right === T.steps.length;
+        h += fbHtml(all, M2.peeked ? 'Đây là thứ tự đúng. Em đọc một lượt, rồi bấm Trộn lại để tự xếp thử nhé.'
+          : (all ? 'Đúng hết rồi! Thứ tự này là thứ tự em làm thật ở nhà.'
+            : 'Đúng ' + right + ' / ' + T.steps.length + ' bước. Những thẻ có dấu ✕ còn sai chỗ — xem lại rồi thử lần nữa.'));
+        if (all) {
+          h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m2do">' + ico('play', 22) + 'Giờ làm thật từng bước</button>'
+            + '<button type="button" class="ghostbtn" data-a="m2back">' + ico('arrow-left', 20) + 'Chọn việc khác</button></div>';
+        } else {
+          h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m2retry">' + ico('rotate-ccw', 22) + 'Thử lần nữa</button>'
+            + '<button type="button" class="ghostbtn" data-a="m2show">' + ico('eye', 20) + 'Cho em xem thứ tự đúng</button></div>';
+        }
+      }
+      return h;
+    }
+    ACT_FN['m2up'] = v => { const p = +v; if (p > 0) { const t = M2.order[p - 1]; M2.order[p - 1] = M2.order[p]; M2.order[p] = t; sfx('move'); m2render(); } };
+    ACT_FN['m2dn'] = v => { const p = +v; if (p < M2.order.length - 1) { const t = M2.order[p + 1]; M2.order[p + 1] = M2.order[p]; M2.order[p] = t; sfx('move'); m2render(); } };
+    ACT_FN['m2shuffle'] = () => { const T = TASKS.find(t => t.id === M2.task); M2.order = reshuffle(T.steps.map((_, i) => i)); M2.checked = false; M2.peeked = false; sfx('whoosh'); m2render(); };
+    ACT_FN['m2retry'] = () => { M2.checked = false; M2.peeked = false; sfx('tap'); m2render(); };
+    ACT_FN['m2show'] = () => {
+      const T = TASKS.find(t => t.id === M2.task);
+      M2.order = T.steps.map((_, i) => i); M2.checked = true; M2.peeked = true;
+      sfx('connect'); speak('Đây là thứ tự đúng. Em xem rồi thử lại nhé.');
+      m2render();
+    };
+    ACT_FN['m2check'] = () => {
+      const T = TASKS.find(t => t.id === M2.task);
+      M2.checked = true; M2.peeked = false;
+      const right = M2.order.filter((si, pos) => si === pos).length;
+      if (right === T.steps.length) { playCorrect(); KIT.addStars(2); } else playWrong();
+      m2render();
+    };
+    ACT_FN['m2do'] = () => { sfx('connect'); M2.mode = 'do'; M2.step = 0; M2.checked = false; m2render(); };
+
+    /* kéo thẻ: đổi chỗ ngay trong trang, nhả tay mới ghi lại thứ tự ── */
+    function m2drag() {
+      const box = $('m2list');
+      if (!box) return;
+      let el = null;
+      box.addEventListener('pointerdown', e => {
+        const row = e.target.closest ? e.target.closest('.step') : null;
+        if (!row || (e.target.closest && e.target.closest('.ud'))) return;
+        el = row; row.classList.add('drag');
+        try { row.setPointerCapture(e.pointerId); } catch (x) { }
+        sfx('tap');
+      });
+      box.addEventListener('pointermove', e => {
+        if (!el) return;
+        const rows = Array.prototype.slice.call(box.querySelectorAll('.step'));
+        for (const r of rows) {
+          if (r === el) continue;
+          const b = r.getBoundingClientRect();
+          if (e.clientY > b.top && e.clientY < b.bottom) {
+            const after = e.clientY > b.top + b.height / 2;
+            box.insertBefore(el, after ? r.nextSibling : r);
+            break;
+          }
+        }
+      });
+      const up = () => {
+        if (!el) return;
+        el.classList.remove('drag'); el = null;
+        M2.order = Array.prototype.map.call(box.querySelectorAll('.step'), r => +r.getAttribute('data-si'));
+        sfx('move');
+        m2render();
+      };
+      box.addEventListener('pointerup', up);
+      box.addEventListener('pointercancel', up);
+    }
+
+    /* ── Làm thật: một bước một màn ──────────────────────────────────── */
+    function m2doHtml(T) {
+      if (M2.step >= T.steps.length) {
+        G4.taskDone[T.id] = today(); g4save();
+        return endHtml('Xong việc ' + esc(T.name.toLowerCase()) + '!',
+          'Em làm đủ ' + T.steps.length + ' bước, không bỏ bước nào. Lần sau em sẽ nhớ mà tự làm.', 2, 'm2redo');
+      }
+      const s = T.steps[M2.step];
+      let h = '<div class="bigstep">'
+        + '<div class="no">BƯỚC ' + (M2.step + 1) + ' / ' + T.steps.length + '</div>'
+        + '<div class="ai">' + ico(s[1], 56) + '</div>'
+        + '<div class="nm">' + esc(s[0]) + '</div>'
+        + '<div class="dots">' + T.steps.map((_, i) =>
+          '<i class="' + (i < M2.step ? 'pass' : (i === M2.step ? 'on' : '')) + '"></i>').join('') + '</div>'
+        + '</div>';
+      h += '<div class="rowbtns" style="justify-content:center">'
+        + (M2.step > 0 ? '<button type="button" class="ghostbtn" data-a="m2prev">' + ico('arrow-left', 20) + 'Bước trước</button>' : '')
+        + '<button type="button" class="bigbtn" data-a="m2next">' + ico('check', 22) + 'Xong rồi</button></div>';
+      return h;
+    }
+    ACT_FN['m2next'] = () => {
+      const T = TASKS.find(t => t.id === M2.task);
+      M2.step++;
+      if (M2.step >= T.steps.length) { playFinish(); KIT.addStars(2); speak('Em làm xong hết rồi. Giỏi quá!'); }
+      else { playStep(M2.step); speak(T.steps[M2.step][0]); }
+      m2render();
+    };
+    ACT_FN['m2prev'] = () => { M2.step = Math.max(0, M2.step - 1); sfx('move'); m2render(); };
+    ACT_FN['m2redo'] = () => { M2.step = 0; sfx('tap'); m2render(); };
+
+    /* ═══════════════════════════════════════════════════════════════════
+       PHẦN 3 · ĐỒNG HỒ & TIỀN
+       Sáu mục, ba về giờ ba về tiền, mỗi mục có bậc dễ khó riêng.
+       Không đếm ngược, không bấm giờ — đồng hồ ở đây là thứ để ĐỌC,
+       không phải thứ giục bé.
+       ═══════════════════════════════════════════════════════════════════ */
+    let M3 = { tab: 'read', lvl: 1, q: null, i: 0, ok: 0, ans: -1, set: { h: 3, m: 0 }, tgt: null, picked: [], stage: 0, chOpts: null, chAns: -1 };
+
+    const M3TABS = [
+      ['read', 'Xem giờ', 'clock'],
+      ['set', 'Đặt kim', 'alarm-clock'],
+      ['when', 'Giờ này làm gì', 'calendar'],
+      ['bill', 'Đọc tờ tiền', 'banknote'],
+      ['sum', 'Gom cho đủ', 'coins'],
+      ['shop', 'Đi mua hàng', 'shopping-basket']
+    ];
+    const LVLS = [[1, 'Giờ đúng'], [2, 'Giờ rưỡi'], [3, '15 phút'], [4, '5 phút']];
+
+    function timeName(h, m) { return m === 0 ? h + ' giờ' : h + ' giờ ' + m + ' phút'; }
+    function minsFor(lvl) { return lvl === 1 ? [0] : lvl === 2 ? [0, 30] : lvl === 3 ? [0, 15, 30, 45] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]; }
+
+    function m3render() {
+      $('clockTabs').innerHTML = M3TABS.map(t =>
+        '<button type="button" class="tab' + (M3.tab === t[0] ? ' on' : '') + '" data-a="m3tab" data-v="' + t[0] + '">'
+        + ico(t[2], 20) + t[1] + '</button>').join('');
+      if (M3.tab === 'read') return m3read();
+      if (M3.tab === 'set') return m3set();
+      if (M3.tab === 'when') return m3when();
+      if (M3.tab === 'bill') return m3bill();
+      if (M3.tab === 'sum') return m3sum();
+      return m3shop();
+    }
+    ACT_FN['m3tab'] = v => {
+      sfx('tap');
+      M3.tab = v; M3.q = null; M3.i = 0; M3.ok = 0; M3.ans = -1; M3.paid = 0; M3.fin = 0;
+      M3.picked = []; M3.tgt = null; M3.item = null; M3.stage = 0; M3.chOpts = null; M3.chAns = -1;
+      m3render();
+    };
+    ACT_FN['m3lvl'] = v => { sfx('tap'); M3.lvl = +v; M3.q = null; M3.i = 0; M3.ok = 0; M3.ans = -1; M3.paid = 0; M3.fin = 0; M3.tgt = null; m3render(); };
+    const lvlBar = () => '<div class="blockbar">' + LVLS.map(l =>
+      '<button type="button" class="bb' + (M3.lvl === l[0] ? ' on' : '') + '" data-a="m3lvl" data-v="' + l[0] + '">' + l[1] + '</button>').join('') + '</div>';
+
+    /* kết thúc một bài — dùng chung cho cả sáu mục */
+    function m3end(title, text, again) {
+      const stars = Math.max(1, Math.round(M3.ok / 3));
+      if (!M3.paid) { M3.paid = 1; KIT.addStars(stars); playFinish(); }
+      return endHtml(title, text, stars, again);
+    }
+
+    /* ── Xem giờ ─────────────────────────────────────────────────────── */
+    function m3buildRead() {
+      const n = KIT.qcount(10), mins = minsFor(M3.lvl), qs = [];
+      for (let k = 0; k < n; k++) {
+        const h = 1 + rnd(12), m = pickOne(mins);
+        const set = [timeName(h, m)];
+        let guard = 0;
+        while (set.length < 3 && guard++ < 60) {
+          const h2 = Math.random() < 0.5 ? h : 1 + rnd(12);
+          const m2 = pickOne(mins.length > 1 ? mins : [0, 30]);
+          const nm = timeName(h2, m2);
+          if (set.indexOf(nm) < 0) set.push(nm);
+        }
+        qs.push({ h: h, m: m, right: timeName(h, m), opts: reshuffle(set) });
+      }
+      M3.q = qs; M3.i = 0; M3.ok = 0; M3.ans = -1; M3.paid = 0;
+    }
+    function m3read() {
+      if (!M3.q) m3buildRead();
+      let h = lvlBar();
+      if (M3.i >= M3.q.length) {
+        $('clockBody').innerHTML = h + m3end('Đúng ' + M3.ok + ' / ' + M3.q.length + ' câu',
+          'Đọc được giờ trên đồng hồ kim là biết nhìn cả cái đồng hồ trong lớp, trong bếp, ngoài sân.', 'm3again');
+        return;
+      }
+      const q = M3.q[M3.i];
+      h += introHtml('Kim ngắn chỉ <b>giờ</b>, kim dài chỉ <b>phút</b>. Đồng hồ này đang mấy giờ?');
+      h += progHtml(M3.i, M3.q.length, 'Câu ' + (M3.i + 1) + ' / ' + M3.q.length + ' · đúng ' + M3.ok);
+      h += '<div class="card" style="padding:22px"><div class="clockbox"><div class="clockpic">' + clockFace(q.h, q.m) + '</div></div></div>';
+      h += '<div class="opts" role="group">' + q.opts.map((o, k) => {
+        let cls = '';
+        if (M3.ans >= 0) cls = (o === q.right) ? ' ok' : (k === M3.ans ? ' no' : '');
+        return '<button type="button" class="opt' + cls + '" data-a="m3rans" data-v="' + k + '"' + (M3.ans >= 0 ? ' disabled' : '') + '>'
+          + ico(M3.ans >= 0 ? (o === q.right ? 'check' : (k === M3.ans ? 'x' : 'clock')) : 'clock', 22) + '<span>' + o + '</span></button>';
+      }).join('') + '</div>';
+      if (M3.ans >= 0) {
+        const ok = q.opts[M3.ans] === q.right;
+        h += fbHtml(ok, (ok ? 'Đúng rồi. ' : 'Chưa đúng. ') + 'Đồng hồ đang <b>' + q.right + '</b>'
+          + (q.m === 30 ? ' — cũng gọi là <b>' + q.h + ' giờ rưỡi</b>' : '') + '.');
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m3rnext">' + ico('arrow-right', 22) + 'Câu sau</button></div>';
+      }
+      $('clockBody').innerHTML = h;
+    }
+    ACT_FN['m3rans'] = v => {
+      if (M3.ans >= 0) return;
+      M3.ans = +v;
+      const q = M3.q[M3.i];
+      if (q.opts[M3.ans] === q.right) { M3.ok++; playCorrect(); } else playWrong();
+      m3read();
+    };
+    ACT_FN['m3rnext'] = () => { sfx('tap'); M3.i++; M3.ans = -1; m3read(); };
+    ACT_FN['m3again'] = () => {
+      sfx('tap');
+      M3.q = null; M3.i = 0; M3.ok = 0; M3.ans = -1; M3.paid = 0; M3.fin = 0;
+      M3.stage = 0; M3.picked = []; M3.tgt = null; M3.item = null; M3.chOpts = null; M3.chAns = -1;
+      m3render();
+    };
+
+    /* ── Đặt kim ─────────────────────────────────────────────────────── */
+    function m3newSet() {
+      const mins = minsFor(M3.lvl);
+      M3.tgt = { h: 1 + rnd(12), m: pickOne(mins) };
+      M3.set = { h: 12, m: 0 };
+      M3.ans = -1;
+    }
+    function m3set() {
+      if (!M3.tgt) { m3newSet(); M3.ok = 0; M3.i = 0; M3.paid = 0; M3.fin = 0; }
+      if (M3.fin) {
+        $('clockBody').innerHTML = lvlBar() + m3end('Đặt đúng ' + M3.ok + ' / 5 lần',
+          'Biết đặt kim là hiểu hẳn cái đồng hồ, không chỉ đọc theo trí nhớ.', 'm3again');
+        return;
+      }
+      let h = lvlBar();
+      const step = M3.lvl === 4 ? 5 : (M3.lvl === 3 ? 15 : (M3.lvl === 2 ? 30 : 60));
+      h += introHtml('Kéo kim trên mặt đồng hồ, hoặc bấm các nút bên cạnh. Kim ngắn là giờ, kim dài là phút.');
+      h += progHtml(M3.i, 5, 'Lần ' + Math.min(5, M3.i + 1) + ' / 5 · đặt đúng ' + M3.ok);
+      h += '<div class="card" style="padding:22px">'
+        + '<div style="text-align:center;margin-bottom:14px"><div class="progtxt" style="margin:0">Em hãy đặt đồng hồ về</div>'
+        + '<div class="digi">' + timeName(M3.tgt.h, M3.tgt.m) + '</div></div>'
+        + '<div class="clockbox"><div class="clockpic" id="m3clock">' + clockFace(M3.set.h, M3.set.m, { hl: M3.hl }) + '</div>'
+        + '<div class="handrow">'
+        + '<div class="hr"><span>Kim giờ</span>'
+        + '<button type="button" class="mini" data-a="m3h" data-v="-1" aria-label="Kim giờ lùi">' + ico('minus', 18) + '</button>'
+        + '<button type="button" class="mini" data-a="m3h" data-v="1" aria-label="Kim giờ tiến">' + ico('plus', 18) + '</button></div>'
+        + '<div class="hr"><span>Kim phút</span>'
+        + '<button type="button" class="mini" data-a="m3m" data-v="' + (-step) + '" aria-label="Kim phút lùi">' + ico('minus', 18) + '</button>'
+        + '<button type="button" class="mini" data-a="m3m" data-v="' + step + '" aria-label="Kim phút tiến">' + ico('plus', 18) + '</button></div>'
+        + '<div class="hr"><span>Đang chỉ</span><b style="font-size:19px">' + timeName(M3.set.h, M3.set.m) + '</b></div>'
+        + '</div></div></div>';
+      if (M3.ans < 0) {
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m3scheck">' + ico('check', 22) + 'Kiểm tra</button></div>';
+      } else {
+        const ok = M3.ans === 1;
+        h += fbHtml(ok, ok ? 'Đúng rồi! Kim giờ ở số ' + M3.tgt.h + ', kim phút ở ' + (M3.tgt.m === 0 ? 'số 12' : 'phút thứ ' + M3.tgt.m) + '.'
+          : 'Chưa đúng. Em đang để <b>' + timeName(M3.set.h, M3.set.m) + '</b>, cần <b>' + timeName(M3.tgt.h, M3.tgt.m) + '</b>. Thử lại nhé.');
+        h += '<div class="rowbtns">'
+          + (ok ? '<button type="button" class="bigbtn" data-a="m3snext">' + ico('arrow-right', 22) + (M3.i >= 5 ? 'Xem kết quả' : 'Lần sau') + '</button>'
+            : '<button type="button" class="bigbtn" data-a="m3sretry">' + ico('rotate-ccw', 22) + 'Thử lại</button>')
+          + '</div>';
+      }
+      $('clockBody').innerHTML = h;
+      m3clockDrag();
+    }
+    function m3paint() {
+      const el = $('m3clock');
+      if (el) el.innerHTML = clockFace(M3.set.h, M3.set.m, { hl: M3.hl });
+      const lab = document.querySelector('#clockBody .handrow .hr:last-child b');
+      if (lab) lab.textContent = timeName(M3.set.h, M3.set.m);
+    }
+    ACT_FN['m3h'] = v => { M3.set.h = ((M3.set.h - 1 + (+v) + 12) % 12) + 1; M3.hl = 'h'; sfx('move'); m3paint(); };
+    ACT_FN['m3m'] = v => { M3.set.m = (M3.set.m + (+v) + 60) % 60; M3.hl = 'm'; sfx('move'); m3paint(); };
+    ACT_FN['m3scheck'] = () => {
+      M3.i++;
+      const ok = M3.set.h === M3.tgt.h && M3.set.m === M3.tgt.m;
+      M3.ans = ok ? 1 : 0;
+      if (ok) { M3.ok++; playCorrect(); } else playWrong();
+      m3set();
+    };
+    ACT_FN['m3sretry'] = () => { M3.ans = -1; M3.i = Math.max(0, M3.i - 1); sfx('tap'); m3set(); };
+    ACT_FN['m3snext'] = () => { sfx('tap'); if (M3.i >= 5) { M3.fin = 1; m3set(); return; } m3newSet(); m3set(); };
+
+    /* kéo kim trên mặt đồng hồ */
+    function m3clockDrag() {
+      const box = $('m3clock');
+      if (!box) return;
+      let on = null;
+      const step = M3.lvl === 4 ? 5 : (M3.lvl === 3 ? 15 : (M3.lvl === 2 ? 30 : 60));
+      const ang = e => {
+        const b = box.getBoundingClientRect();
+        const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+        let a = Math.atan2(dx, -dy) * 180 / Math.PI;
+        return (a + 360) % 360;
+      };
+      const start = e => {
+        const b = box.getBoundingClientRect();
+        const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+        const r = Math.sqrt(dx * dx + dy * dy) / (b.width / 2);
+        on = r < 0.42 ? 'h' : 'm';     /* gần tâm → kim giờ (kim ngắn), ngoài → kim phút */
+        M3.hl = on;
+        try { box.setPointerCapture(e.pointerId); } catch (x) { }
+        move(e);
+      };
+      const move = e => {
+        if (!on) return;
+        e.preventDefault();
+        const a = ang(e);
+        if (on === 'h') M3.set.h = (Math.round(a / 30) % 12) || 12;
+        else M3.set.m = (Math.round(a / 6 / step) * step) % 60;
+        m3paint();
+      };
+      const end = () => { if (on) { on = null; sfx('move'); } };
+      box.addEventListener('pointerdown', start);
+      box.addEventListener('pointermove', move);
+      box.addEventListener('pointerup', end);
+      box.addEventListener('pointercancel', end);
+    }
+
+    /* ── Giờ này làm gì: nối đồng hồ với lịch ở Phần 1 ───────────────── */
+    function m3buildWhen() {
+      const all = listOf('school', 'b0').concat(listOf('school', 'b1'), listOf('school', 'b2'))
+        .filter(x => /^\d{1,2}:\d{2}$/.test(x[1]));
+      const n = Math.min(KIT.qcount(10), all.length), qs = [];
+      for (const it of shuffled(all).slice(0, n)) {
+        const p = it[1].split(':'), h24 = +p[0], m = +p[1];
+        const pool = shuffled(Object.keys(ACT).filter(a => a !== it[0] && ACT[a][0] !== ACT[it[0]][0]));
+        qs.push({ h: ((h24 + 11) % 12) + 1, m: m, am: h24 < 12, right: it[0], opts: reshuffle([it[0], pool[0], pool[1]]) });
+      }
+      M3.q = qs; M3.i = 0; M3.ok = 0; M3.ans = -1; M3.paid = 0;
+    }
+    function m3when() {
+      if (!M3.q) m3buildWhen();
+      if (!M3.q.length) { $('clockBody').innerHTML = introHtml('Lịch đi học chưa có việc nào ghi giờ. Vào <b>Bố mẹ sửa lịch</b> điền giờ cho vài việc là mục này chạy được.'); return; }
+      if (M3.i >= M3.q.length) {
+        $('clockBody').innerHTML = m3end('Đúng ' + M3.ok + ' / ' + M3.q.length + ' câu',
+          'Em nối được giờ trên đồng hồ với việc phải làm. Đó là lúc cái đồng hồ bắt đầu có ích thật.', 'm3again');
+        return;
+      }
+      const q = M3.q[M3.i];
+      let h = introHtml('Đồng hồ chỉ một giờ trong ngày đi học. Giờ đó em làm việc gì?');
+      h += progHtml(M3.i, M3.q.length, 'Câu ' + (M3.i + 1) + ' / ' + M3.q.length + ' · đúng ' + M3.ok);
+      h += '<div class="card" style="padding:22px"><div class="clockbox">'
+        + '<div class="clockpic">' + clockFace(q.h, q.m) + '</div>'
+        + '<div style="text-align:center"><div class="digi">' + timeName(q.h, q.m) + '</div>'
+        + '<div class="progtxt" style="margin-top:8px">' + (q.am ? 'buổi sáng' : 'buổi chiều hoặc tối') + '</div></div>'
+        + '</div></div>';
+      h += '<div class="opts" role="group">' + q.opts.map((o, k) => {
+        const a = ACT[o];
+        let cls = '';
+        if (M3.ans >= 0) cls = (o === q.right) ? ' ok' : (k === M3.ans ? ' no' : '');
+        return '<button type="button" class="opt' + cls + '" data-a="m3wans" data-v="' + k + '"' + (M3.ans >= 0 ? ' disabled' : '') + '>'
+          + ico(M3.ans >= 0 ? (o === q.right ? 'check' : (k === M3.ans ? 'x' : a[1])) : a[1], 22) + '<span>' + esc(a[0]) + '</span></button>';
+      }).join('') + '</div>';
+      if (M3.ans >= 0) {
+        const ok = q.opts[M3.ans] === q.right;
+        h += fbHtml(ok, (ok ? 'Đúng rồi. ' : 'Chưa đúng. ') + '<b>' + timeName(q.h, q.m) + '</b> là lúc <b>' + esc(ACT[q.right][0].toLowerCase()) + '</b>.');
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m3wnext">' + ico('arrow-right', 22) + 'Câu sau</button></div>';
+      }
+      $('clockBody').innerHTML = h;
+    }
+    ACT_FN['m3wans'] = v => {
+      if (M3.ans >= 0) return;
+      M3.ans = +v;
+      const q = M3.q[M3.i];
+      if (q.opts[M3.ans] === q.right) { M3.ok++; playCorrect(); } else playWrong();
+      m3when();
+    };
+    ACT_FN['m3wnext'] = () => { sfx('tap'); M3.i++; M3.ans = -1; m3when(); };
+
+    /* ── Đọc tờ tiền ─────────────────────────────────────────────────── */
+    function m3buildBill() {
+      const n = KIT.qcount(10), qs = [];
+      for (let k = 0; k < n; k++) {
+        const b = pickOne(BILLS);
+        const others = shuffled(BILLS.filter(x => x[0] !== b[0])).slice(0, 2);
+        qs.push({ v: b[0], col: b[1], opts: reshuffle([b[0], others[0][0], others[1][0]]) });
+      }
+      M3.q = qs; M3.i = 0; M3.ok = 0; M3.ans = -1; M3.paid = 0;
+    }
+    function m3bill() {
+      if (!M3.q) m3buildBill();
+      if (M3.i >= M3.q.length) {
+        $('clockBody').innerHTML = m3end('Đúng ' + M3.ok + ' / ' + M3.q.length + ' câu',
+          'Nhận ra tờ tiền là bước đầu. Ngoài đời em còn xem màu và sờ tờ giấy nữa.', 'm3again');
+        return;
+      }
+      const q = M3.q[M3.i];
+      let h = introHtml('Nhìn con số trên tờ tiền. Đây là tờ bao nhiêu?');
+      h += progHtml(M3.i, M3.q.length, 'Câu ' + (M3.i + 1) + ' / ' + M3.q.length + ' · đúng ' + M3.ok);
+      h += '<div class="card" style="padding:26px"><div class="notes"><span class="bill big">' + billSvg(q.v, q.col) + '</span></div></div>';
+      h += '<div class="opts" role="group">' + q.opts.map((o, k) => {
+        let cls = '';
+        if (M3.ans >= 0) cls = (o === q.v) ? ' ok' : (k === M3.ans ? ' no' : '');
+        return '<button type="button" class="opt' + cls + '" data-a="m3bans" data-v="' + k + '"' + (M3.ans >= 0 ? ' disabled' : '') + '>'
+          + ico(M3.ans >= 0 ? (o === q.v ? 'check' : (k === M3.ans ? 'x' : 'banknote')) : 'banknote', 22)
+          + '<span>' + fmt(o) + ' đồng</span></button>';
+      }).join('') + '</div>';
+      if (M3.ans >= 0) {
+        const ok = q.opts[M3.ans] === q.v;
+        h += fbHtml(ok, (ok ? 'Đúng rồi. ' : 'Chưa đúng. ') + 'Đây là tờ <b>' + fmt(q.v) + ' đồng</b>.');
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m3bnext">' + ico('arrow-right', 22) + 'Câu sau</button></div>';
+      }
+      $('clockBody').innerHTML = h;
+    }
+    ACT_FN['m3bans'] = v => {
+      if (M3.ans >= 0) return;
+      M3.ans = +v;
+      const q = M3.q[M3.i];
+      if (q.opts[M3.ans] === q.v) { M3.ok++; playCorrect(); } else playWrong();
+      m3bill();
+    };
+    ACT_FN['m3bnext'] = () => { sfx('tap'); M3.i++; M3.ans = -1; m3bill(); };
+
+    const billBtn = (v, act, idx, dis) => '<button type="button" class="bill" data-a="' + act + '" data-v="' + idx
+      + '"' + (dis ? ' data-dis="1" disabled' : '') + ' aria-label="Tờ ' + fmt(v) + ' đồng">' + billSvg(v, (BILLS.find(b => b[0] === v) || [0, '#888'])[1]) + '</button>';
+    const sum = a => a.reduce((s, x) => s + x, 0);
+
+    /* ── Gom cho đủ ──────────────────────────────────────────────────── */
+    function m3newSum() {
+      const k = 2 + rnd(3), notes = [];
+      for (let i = 0; i < k; i++) notes.push(pickOne(SMALL));
+      M3.tgt = sum(notes);
+      M3.picked = [];
+      M3.ans = -1;
+    }
+    function m3sum() {
+      if (M3.tgt == null) { m3newSum(); M3.i = 0; M3.ok = 0; M3.paid = 0; M3.fin = 0; }
+      if (M3.fin) {
+        $('clockBody').innerHTML = m3end('Gom đúng ' + M3.ok + ' / 5 lần',
+          'Gom cho đủ số tiền là việc em sẽ làm thật ở quán, ở căng tin.', 'm3again');
+        return;
+      }
+      const tot = sum(M3.picked);
+      let h = introHtml('Bấm vào các tờ tiền để gom cho <b>vừa đủ</b>. Bấm vào tờ đã lấy để bỏ ra.');
+      h += progHtml(M3.i, 5, 'Lần ' + (M3.i + 1) + ' / 5 · gom đúng ' + M3.ok);
+      h += '<div class="card" style="padding:22px"><div class="moneywrap">'
+        + '<div class="tally"><span class="lab">Cần</span><span class="val">' + fmt(M3.tgt) + 'đ</span>'
+        + '<span class="lab">· em đã lấy</span><span class="val ' + (tot === M3.tgt ? 'ok' : (tot > M3.tgt ? 'over' : '')) + '">' + fmt(tot) + 'đ</span></div>'
+        + '<div class="picked">' + (M3.picked.length ? M3.picked.map((v, i) => billBtn(v, 'm3drop', i)).join('')
+          : '<span class="progtxt" style="margin:0">Chưa lấy tờ nào</span>') + '</div>'
+        + '<div class="notes">' + SMALL.map((v, i) => billBtn(v, 'm3take', i)).join('') + '</div>'
+        + '</div></div>';
+      if (M3.ans < 0) {
+        h += '<div class="rowbtns">'
+          + '<button type="button" class="bigbtn" data-a="m3sumcheck"' + (M3.picked.length ? '' : ' disabled') + '>' + ico('check', 22) + 'Xong, đếm giúp em</button>'
+          + '<button type="button" class="ghostbtn" data-a="m3sumclear">' + ico('rotate-ccw', 20) + 'Bỏ hết ra</button></div>';
+      } else {
+        const ok = M3.ans === 1;
+        h += fbHtml(ok, ok ? 'Đúng rồi! ' + M3.picked.length + ' tờ cộng lại vừa đủ <b>' + fmt(M3.tgt) + 'đ</b>.'
+          : 'Em đang có <b>' + fmt(tot) + 'đ</b>, cần <b>' + fmt(M3.tgt) + 'đ</b> — ' + (tot > M3.tgt ? 'nhiều hơn rồi, bỏ bớt một tờ.' : 'còn thiếu ' + fmt(M3.tgt - tot) + 'đ.'));
+        h += '<div class="rowbtns">'
+          + (ok ? '<button type="button" class="bigbtn" data-a="m3sumnext">' + ico('arrow-right', 22) + (M3.i >= 5 ? 'Xem kết quả' : 'Lần sau') + '</button>'
+            : '<button type="button" class="bigbtn" data-a="m3sumretry">' + ico('rotate-ccw', 22) + 'Sửa lại</button>') + '</div>';
+      }
+      $('clockBody').innerHTML = h;
+    }
+    ACT_FN['m3take'] = v => { if (M3.ans >= 0) return; M3.picked.push(SMALL[+v]); sfx('pop'); m3sum(); };
+    ACT_FN['m3drop'] = v => { if (M3.ans >= 0) return; M3.picked.splice(+v, 1); sfx('move'); m3sum(); };
+    ACT_FN['m3sumclear'] = () => { M3.picked = []; sfx('whoosh'); m3sum(); };
+    ACT_FN['m3sumcheck'] = () => {
+      M3.i++;
+      const ok = sum(M3.picked) === M3.tgt;
+      M3.ans = ok ? 1 : 0;
+      if (ok) { M3.ok++; playCorrect(); } else playWrong();
+      m3sum();
+    };
+    ACT_FN['m3sumretry'] = () => { M3.ans = -1; M3.i = Math.max(0, M3.i - 1); sfx('tap'); m3sum(); };
+    ACT_FN['m3sumnext'] = () => { sfx('tap'); if (M3.i >= 5) { M3.fin = 1; m3sum(); return; } m3newSum(); m3sum(); };
+
+    /* ── Đi mua hàng: trả tiền rồi tính tiền thối ────────────────────── */
+    function m3newShop() {
+      M3.item = pickOne(SHOP);
+      M3.picked = []; M3.stage = 0; M3.ans = -1; M3.chOpts = null; M3.chAns = -1;
+    }
+    function m3shop() {
+      if (!M3.item) { m3newShop(); M3.i = 0; M3.ok = 0; M3.paid = 0; M3.fin = 0; }
+      if (M3.fin) {
+        $('clockBody').innerHTML = m3end('Mua đúng ' + M3.ok + ' / 5 lần',
+          'Trả tiền rồi biết mình được thối lại bao nhiêu — thế là em mua hàng được một mình.', 'm3again');
+        return;
+      }
+      const it = M3.item, tot = sum(M3.picked), price = it[2];
+      let h = progHtml(M3.i, 5, 'Lần ' + (M3.i + 1) + ' / 5 · đúng ' + M3.ok);
+      h += '<div class="card" style="padding:22px;margin-bottom:16px"><div class="shopcard">'
+        + '<span class="ai">' + ico(it[1], 40) + '</span>'
+        + '<span style="text-align:left"><b style="font-size:21px">' + esc(it[0]) + '</b><br><span class="price">' + fmt(price) + 'đ</span></span>'
+        + '</div></div>';
+      if (M3.stage === 0) {
+        h = introHtml('Chọn tiền để trả. Em phải trả <b>bằng hoặc nhiều hơn</b> giá của món này.') + h;
+        h += '<div class="card" style="padding:22px"><div class="moneywrap">'
+          + '<div class="tally"><span class="lab">Em đưa</span><span class="val ' + (tot >= price ? 'ok' : '') + '">' + fmt(tot) + 'đ</span></div>'
+          + '<div class="picked">' + (M3.picked.length ? M3.picked.map((v, i) => billBtn(v, 'm3shdrop', i)).join('')
+            : '<span class="progtxt" style="margin:0">Chưa đưa tờ nào</span>') + '</div>'
+          + '<div class="notes">' + SMALL.map((v, i) => billBtn(v, 'm3shtake', i)).join('') + '</div></div></div>';
+        h += '<div class="rowbtns">'
+          + '<button type="button" class="bigbtn" data-a="m3shpay"' + (tot >= price ? '' : ' disabled') + '>' + ico('hand', 22) + 'Đưa tiền cho bác bán hàng</button>'
+          + (tot > 0 && tot < price ? '<span class="progtxt" style="margin:0">Còn thiếu ' + fmt(price - tot) + 'đ</span>' : '')
+          + '</div>';
+        $('clockBody').innerHTML = h;
+        return;
+      }
+      /* stage 1: tiền thối */
+      const change = tot - price;
+      if (!M3.chOpts) {
+        const set = [change];
+        let g = 0;
+        while (set.length < 3 && g++ < 60) {
+          const d = pickOne([1000, 2000, 3000, 5000, 10000]) * (Math.random() < 0.5 ? 1 : -1);
+          const c = change + d;
+          if (c >= 0 && set.indexOf(c) < 0) set.push(c);
+        }
+        while (set.length < 3) set.push(change + set.length * 1000);
+        M3.chOpts = reshuffle(set);
+      }
+      h = introHtml('Em đưa <b>' + fmt(tot) + 'đ</b>, món hàng <b>' + fmt(price) + 'đ</b>. Bác bán hàng thối lại cho em bao nhiêu?') + h;
+      h += '<div class="card" style="padding:18px"><div class="notes">' + M3.picked.map(v =>
+        '<span class="bill">' + billSvg(v, (BILLS.find(b => b[0] === v) || [0, '#888'])[1]) + '</span>').join('') + '</div></div>';
+      h += '<div class="opts" role="group">' + M3.chOpts.map((o, k) => {
+        let cls = '';
+        if (M3.chAns >= 0) cls = (o === change) ? ' ok' : (k === M3.chAns ? ' no' : '');
+        return '<button type="button" class="opt' + cls + '" data-a="m3chans" data-v="' + k + '"' + (M3.chAns >= 0 ? ' disabled' : '') + '>'
+          + ico(M3.chAns >= 0 ? (o === change ? 'check' : (k === M3.chAns ? 'x' : 'coins')) : 'coins', 22)
+          + '<span>' + fmt(o) + 'đ</span></button>';
+      }).join('') + '</div>';
+      if (M3.chAns >= 0) {
+        const ok = M3.chOpts[M3.chAns] === change;
+        h += fbHtml(ok, (ok ? 'Đúng rồi. ' : 'Chưa đúng. ') + fmt(tot) + ' trừ ' + fmt(price) + ' bằng <b>' + fmt(change) + 'đ</b>'
+          + (change === 0 ? ' — em đưa vừa đủ nên không có tiền thối.' : '.'));
+        h += '<div class="rowbtns"><button type="button" class="bigbtn" data-a="m3shnext">' + ico('arrow-right', 22) + (M3.i >= 5 ? 'Xem kết quả' : 'Mua món khác') + '</button></div>';
+      }
+      $('clockBody').innerHTML = h;
+    }
+    ACT_FN['m3shtake'] = v => { M3.picked.push(SMALL[+v]); sfx('pop'); m3shop(); };
+    ACT_FN['m3shdrop'] = v => { M3.picked.splice(+v, 1); sfx('move'); m3shop(); };
+    ACT_FN['m3shpay'] = () => { sfx('connect'); M3.stage = 1; m3shop(); };
+    ACT_FN['m3chans'] = v => {
+      if (M3.chAns >= 0) return;
+      M3.chAns = +v; M3.i++;
+      const ok = M3.chOpts[M3.chAns] === (sum(M3.picked) - M3.item[2]);
+      if (ok) { M3.ok++; playCorrect(); } else playWrong();
+      m3shop();
+    };
+    ACT_FN['m3shnext'] = () => { sfx('tap'); if (M3.i >= 5) { M3.fin = 1; m3shop(); return; } m3newShop(); m3shop(); };
+
+    /* ═══════════════════════════════════════════════════════════════════
+       PHẦN 4 · BÌNH TĨNH & CHỜ
+       Bốn công cụ, không phải bốn bài tập — mở ra dùng lúc cần:
+         Thở           → nhịp 4 giây vào · 2 giây giữ · 6 giây ra
+         Cảm xúc       → gọi tên cảm xúc, rồi chọn cách làm cho dịu lại
+         Đồng hồ chờ   → khoanh màu vơi dần, KHÔNG reo báo, không giục
+         Chơi theo lượt→ tập chờ tới lượt mình, đây là chỗ khó nhất
+       ═══════════════════════════════════════════════════════════════════ */
+    let M4 = {
+      tool: 'breath', running: false, phase: 0, t0: 0, breaths: 0, raf: 0,
+      feel: null, tip: -1,
+      wmin: 2, wleft: 0, wrun: false, whide: false, wt0: 0, wdone: false,
+      rings: [], turn: 'me', waited: 0, broke: 0, owlT: 0
+    };
+    const BCIR = 2 * Math.PI * 82, WCIR = 2 * Math.PI * 84;
+    const PH = [[4000, 'Hít vào…', 'Hít bằng mũi, chậm thôi'], [2000, 'Giữ…', 'Giữ hơi một chút'], [6000, 'Thở ra…', 'Thở ra bằng miệng, dài hơn']];
+    const CYC = PH[0][0] + PH[1][0] + PH[2][0];   /* một nhịp thở trọn vẹn: 12 giây */
+
+    function m4stop() {
+      M4.running = false; M4.wrun = false;
+      if (M4.raf) { cancelAnimationFrame(M4.raf); M4.raf = 0; }
+      if (M4.owlT) { clearTimeout(M4.owlT); M4.owlT = 0; }
+    }
+
+    const M4TABS = [['breath', 'Thở', 'wind'], ['feel', 'Cảm xúc', 'heart'], ['wait', 'Đồng hồ chờ', 'hourglass'], ['turn', 'Chơi theo lượt', 'users']];
+    function m4render() {
+      $('calmTabs').innerHTML = M4TABS.map(t =>
+        '<button type="button" class="tab' + (M4.tool === t[0] ? ' on' : '') + '" data-a="m4tab" data-v="' + t[0] + '">'
+        + ico(t[2], 20) + t[1] + '</button>').join('');
+      if (M4.tool === 'breath') return m4breath();
+      if (M4.tool === 'feel') return m4feel();
+      if (M4.tool === 'wait') return m4wait();
+      return m4turn();
+    }
+    ACT_FN['m4tab'] = v => { sfx('tap'); m4stop(); M4.tool = v; M4.feel = null; M4.tip = -1; M4.wdone = false; m4render(); };
+
+    /* ── Thở ─────────────────────────────────────────────────────────── */
+    function m4breath() {
+      let h = introHtml('Nhìn vòng tròn phình ra rồi thu lại. Hít vào khi nó to lên, thở ra khi nó nhỏ lại. '
+        + 'Năm nhịp là đủ để người dịu lại.');
+      h += '<div class="card calmbox">'
+        + '<div class="breathpic">' + breathSvg() + '</div>'
+        + '<div class="breathlab" id="bLab" role="status">' + (M4.running ? PH[M4.phase][1] : 'Sẵn sàng') + '</div>'
+        + '<div class="breathsub" id="bSub">' + (M4.running ? PH[M4.phase][2] : 'Bấm Bắt đầu, rồi làm theo vòng tròn') + '</div>'
+        + '<div class="counts"><div class="c">Nhịp đã thở<b id="bNum">' + M4.breaths + '</b></div>'
+        + '<div class="c">Tổng các buổi<b>' + (G4.breaths || 0) + '</b></div></div>'
+        + '<div class="rowbtns" style="justify-content:center">'
+        + '<button type="button" class="bigbtn" data-a="m4bgo">' + ico(M4.running ? 'pause' : 'play', 22) + (M4.running ? 'Tạm dừng' : 'Bắt đầu') + '</button>'
+        + '<button type="button" class="ghostbtn" data-a="m4breset">' + ico('rotate-ccw', 20) + 'Đếm lại</button>'
+        + '</div></div>';
+      $('calmBody').innerHTML = h;
+      if (M4.running) m4bLoop();
+      else m4bPaint(0, 0, 0);
+    }
+    /* cyc: vị trí trong CẢ nhịp thở (0..1) — khoanh màu chạy đúng một vòng
+       cho một hơi thở, không nhảy về 0 ở giữa · ph/f: pha và tiến trình trong pha */
+    function m4bPaint(ph, f, cyc) {
+      const ring = $('bRing'), ball = $('bBall'), ball2 = $('bBall2');
+      if (!ring) return;
+      ring.setAttribute('stroke-dashoffset', (BCIR * (1 - (cyc || 0))).toFixed(1));
+      if (KIT.S.motion === 'off') return;
+      /* 0 hít vào: 26→58 · 1 giữ: 58 · 2 thở ra: 58→26 */
+      const r = ph === 0 ? 26 + 32 * f : ph === 1 ? 58 : 58 - 32 * f;
+      if (ball) ball.setAttribute('r', (r + 14).toFixed(1));
+      if (ball2) ball2.setAttribute('r', r.toFixed(1));
+    }
+    function m4bLoop() {
+      if (M4.raf) cancelAnimationFrame(M4.raf);
+      const tick = () => {
+        if (!M4.running) return;
+        let el = performance.now() - M4.t0;
+        if (el >= CYC) {
+          M4.t0 += CYC * Math.floor(el / CYC);
+          el = el % CYC;
+          M4.breaths++;
+          G4.breaths = (G4.breaths || 0) + 1; g4save();
+          const n = $('bNum'); if (n) n.textContent = M4.breaths;
+          if (M4.breaths === 5) { KIT.addStars(1); speak('Năm nhịp xong rồi. Em làm tốt lắm.'); }
+        }
+        const ph = el < PH[0][0] ? 0 : (el < PH[0][0] + PH[1][0] ? 1 : 2);
+        const base = ph === 0 ? 0 : (ph === 1 ? PH[0][0] : PH[0][0] + PH[1][0]);
+        if (ph !== M4.phase) {
+          M4.phase = ph;
+          if (ph === 0) sfx('breathIn');
+          if (ph === 2) sfx('breathOut');
+          const L = $('bLab'), S2 = $('bSub');
+          if (L) L.textContent = PH[ph][1];
+          if (S2) S2.textContent = PH[ph][2];
+        }
+        m4bPaint(ph, Math.min(1, (el - base) / PH[ph][0]), el / CYC);
+        M4.raf = requestAnimationFrame(tick);
+      };
+      M4.raf = requestAnimationFrame(tick);
+    }
+    ACT_FN['m4bgo'] = () => {
+      if (M4.running) { m4stop(); sfx('tap'); m4breath(); return; }
+      M4.running = true; M4.phase = 0; M4.t0 = performance.now();
+      sfx('breathIn');
+      m4breath();
+    };
+    ACT_FN['m4breset'] = () => { m4stop(); M4.breaths = 0; M4.phase = 0; sfx('tap'); m4breath(); };
+
+    /* ── Cảm xúc ─────────────────────────────────────────────────────── */
+    function m4feel() {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        days.push([k, ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()], G4.feel[k]]);
+      }
+      let h = introHtml('Hôm nay em đang thấy thế nào? Gọi tên được cảm xúc rồi thì dễ xử lý hơn nhiều.');
+      h += '<div class="card calmbox">';
+      h += '<div class="faces">' + FEELS.map(f =>
+        '<button type="button" class="facebtn' + (M4.feel === f.id ? ' on' : '') + '" data-a="m4feel" data-v="' + f.id + '">'
+        + faceSvg(f.face, f.col) + '<span>' + f.name + '</span></button>').join('') + '</div>';
+      if (M4.feel) {
+        const f = FEELS.find(x => x.id === M4.feel);
+        h += '<div class="fb ok" style="margin-top:20px;text-align:left">' + ico('message-circle', 22) + '<span>' + esc(f.say) + '</span></div>';
+        h += '<div class="progtxt" style="margin-top:18px;text-align:left">Em muốn thử cách nào?</div>';
+        h += '<div class="opts" role="group">' + f.tips.map((t, k) =>
+          '<button type="button" class="opt' + (M4.tip === k ? ' ok' : '') + '" data-a="m4tip" data-v="' + k + '">'
+          + ico(M4.tip === k ? 'check' : 'hand-heart', 22) + '<span>' + esc(t) + '</span></button>').join('') + '</div>';
+        if (M4.tip >= 0) {
+          const t = f.tips[M4.tip];
+          h += '<div class="fb ok" style="text-align:left">' + ico('check', 22) + '<span>Vậy mình làm thế nhé: <b>' + esc(t) + '</b>.</span></div>';
+          if (/[Tt]hở/.test(t)) {
+            h += '<div class="rowbtns" style="justify-content:center"><button type="button" class="bigbtn" data-a="m4goBreath">'
+              + ico('wind', 22) + 'Mở vòng thở</button></div>';
+          }
+        }
+      }
+      h += '<div class="progtxt" style="margin-top:22px">Bảy ngày vừa rồi</div>';
+      h += '<div class="weekstrip">' + days.map(d => {
+        const f = d[2] ? FEELS.find(x => x.id === d[2]) : null;
+        return '<div class="d">' + (f ? faceSvg(f.face, f.col) : '<div class="empty"></div>') + d[1] + '</div>';
+      }).join('') + '</div>';
+      h += '</div>';
+      $('calmBody').innerHTML = h;
+    }
+    ACT_FN['m4feel'] = v => {
+      M4.feel = v; M4.tip = -1;
+      G4.feel[today()] = v; g4save();
+      const f = FEELS.find(x => x.id === v);
+      sfx('connect'); speak(f.say);
+      m4feel();
+    };
+    ACT_FN['m4tip'] = v => { M4.tip = +v; sfx('pop'); KIT.addStars(1); m4feel(); };
+    ACT_FN['m4goBreath'] = () => { sfx('tap'); M4.tool = 'breath'; M4.breaths = 0; m4render(); };
+
+    /* ── Đồng hồ chờ ─────────────────────────────────────────────────── */
+    function mmss(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+    function m4wait() {
+      let h = introHtml('Chọn mấy phút rồi bấm Bắt đầu. Khoanh màu vơi dần cho em <b>thấy</b> còn bao lâu — '
+        + 'hết giờ chỉ có một tiếng chuông nhỏ, không reo giật mình.');
+      h += '<div class="blockbar">' + [1, 2, 3, 5].map(m =>
+        '<button type="button" class="bb' + (M4.wmin === m ? ' on' : '') + '" data-a="m4wmin" data-v="' + m + '">' + m + ' phút</button>').join('')
+        + '<button type="button" class="bb' + (M4.whide ? ' on' : '') + '" data-a="m4whide">' + ico('eye', 20) + (M4.whide ? 'Đang ẩn số' : 'Ẩn số đếm') + '</button></div>';
+      h += '<div class="card calmbox">'
+        + '<div class="waitpic">' + waitSvg() + '</div>'
+        + '<div class="waitnum" id="wNum">' + (M4.whide ? '' : mmss(M4.wleft || M4.wmin * 60)) + '</div>'
+        + '<div class="waitlab" id="wLab">' + (M4.wdone ? 'Hết giờ rồi. Em chờ giỏi lắm.' : (M4.wrun ? 'Đang chờ — em làm việc khác được' : 'Chưa bắt đầu')) + '</div>'
+        + '<div class="rowbtns" style="justify-content:center">'
+        + '<button type="button" class="bigbtn" data-a="m4wgo">' + ico(M4.wrun ? 'pause' : 'play', 22) + (M4.wrun ? 'Tạm dừng' : (M4.wleft > 0 ? 'Chờ tiếp' : 'Bắt đầu')) + '</button>'
+        + '<button type="button" class="ghostbtn" data-a="m4wreset">' + ico('rotate-ccw', 20) + 'Đặt lại</button>'
+        + '</div></div>';
+      $('calmBody').innerHTML = h;
+      const g = $('wIco');
+      if (g) g.innerHTML = '<g transform="scale(2.3) translate(-12 -12)" fill="none" stroke="' + C.accent
+        + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55">' + (LU['hourglass'] || '') + '</g>';
+      m4wPaint();
+      if (M4.wrun) m4wLoop();
+    }
+    function m4wPaint() {
+      const ring = $('wRing');
+      if (!ring) return;
+      const full = M4.wmin * 60, left = M4.wleft > 0 ? M4.wleft : full;
+      const f = Math.max(0, Math.min(1, left / full));
+      ring.setAttribute('stroke-dashoffset', (WCIR * (1 - f)).toFixed(1));
+      ring.setAttribute('stroke', f < 0.18 ? C.ok : C.accent);
+      const n = $('wNum');
+      if (n) n.textContent = M4.whide ? '' : mmss(left);
+    }
+    function m4wLoop() {
+      if (M4.raf) cancelAnimationFrame(M4.raf);
+      const tick = () => {
+        if (!M4.wrun) return;
+        const el = (performance.now() - M4.wt0) / 1000;
+        M4.wleft = Math.max(0, M4.wstart - el);
+        m4wPaint();
+        if (M4.wleft <= 0) {
+          M4.wrun = false; M4.wdone = true; M4.wleft = 0;
+          sfx('star'); speak('Hết giờ rồi. Em chờ giỏi lắm.');
+          KIT.addStars(1);
+          m4wait();
+          return;
+        }
+        M4.raf = requestAnimationFrame(tick);
+      };
+      M4.raf = requestAnimationFrame(tick);
+    }
+    ACT_FN['m4wmin'] = v => { m4stop(); M4.wmin = +v; M4.wleft = 0; M4.wdone = false; sfx('tap'); m4wait(); };
+    ACT_FN['m4whide'] = () => { M4.whide = !M4.whide; sfx('tap'); m4wait(); };
+    ACT_FN['m4wgo'] = () => {
+      if (M4.wrun) { m4stop(); sfx('tap'); m4wait(); return; }
+      M4.wdone = false;
+      M4.wstart = M4.wleft > 0 ? M4.wleft : M4.wmin * 60;
+      M4.wt0 = performance.now(); M4.wrun = true;
+      sfx('connect');
+      m4wait();
+    };
+    ACT_FN['m4wreset'] = () => { m4stop(); M4.wleft = 0; M4.wdone = false; sfx('tap'); m4wait(); };
+
+    /* ── Chơi theo lượt ──────────────────────────────────────────────
+       Chỗ này tập ĐÚNG cái khó: ngồi im khi chưa tới lượt mình.
+       Bấm sai lượt KHÔNG bị trừ điểm — chỉ nhắc nhẹ, rồi chờ tiếp. ── */
+    const TURN_N = 10;
+    function m4turn() {
+      let h = introHtml('Em và Cú lần lượt xếp vòng lên tháp. Khi đến lượt Cú thì <b>chờ</b> — '
+        + 'nút sẽ xám lại, chờ xong là tới lượt em ngay.');
+      const done = M4.rings.length;
+      if (done >= TURN_N) {
+        const best = Math.max(G4.bestTurn || 0, M4.waited);
+        if (best > (G4.bestTurn || 0)) { G4.bestTurn = best; g4save(); }
+        if (!M4.paid) {
+          M4.paid = 1;
+          KIT.addStars(M4.broke === 0 ? 3 : (M4.waited >= 3 ? 2 : 1));
+          playFinish();
+        }
+        $('calmBody').innerHTML = h + '<div class="card calmbox">'
+          + '<div class="turnpic">' + towerSvg(M4.rings, true) + '</div>'
+          + '<div class="counts"><div class="c">Chờ giỏi<b>' + M4.waited + ' lượt</b></div>'
+          + '<div class="c">Bấm sớm<b>' + M4.broke + ' lần</b></div>'
+          + '<div class="c">Giỏi nhất<b>' + (G4.bestTurn || 0) + '</b></div></div></div>'
+          + endHtml('Tháp xong rồi!', M4.broke === 0
+            ? 'Em chờ đủ cả ' + M4.waited + ' lượt của Cú, không bấm sớm lần nào. Chờ được là việc rất khó.'
+            : 'Em chờ giỏi ' + M4.waited + ' lượt. Còn ' + M4.broke + ' lần bấm sớm — lần sau để tay xuống bàn khi tới lượt Cú nhé.',
+            0, 'm4tagain');
+        return;
+      }
+      const mine = M4.turn === 'me';
+      h += progHtml(done, TURN_N, 'Đã xếp ' + done + ' / ' + TURN_N + ' vòng · chờ giỏi ' + M4.waited + ' lượt');
+      h += '<div class="card calmbox">'
+        + '<div class="turnpic">' + towerSvg(M4.rings, mine) + '</div>'
+        + '<div class="whose ' + (mine ? 'me' : 'owl') + '" role="status">' + ico(mine ? 'hand' : 'hourglass', 22)
+        + (mine ? 'Tới lượt em' : 'Tới lượt Cú — em chờ nhé') + '</div>'
+        + '<div><button type="button" class="tapbtn" data-a="m4tap"' + (mine ? '' : ' data-wait="1"') + '>'
+        + ico(mine ? 'plus' : 'pause', 22) + (mine ? 'Xếp một vòng' : 'Đang là lượt Cú') + '</button></div>'
+        + (M4.msg ? '<div class="fb ' + (M4.msgOk ? 'ok' : 'no') + '" style="text-align:left">' + ico(M4.msgOk ? 'check' : 'hourglass', 22) + '<span>' + M4.msg + '</span></div>' : '')
+        + '<div class="rowbtns" style="justify-content:center"><button type="button" class="ghostbtn" data-a="m4tagain">'
+        + ico('rotate-ccw', 20) + 'Chơi lại từ đầu</button></div></div>';
+      $('calmBody').innerHTML = h;
+      if (!mine && !M4.owlT) m4owl();
+    }
+    function m4owl() {
+      M4.broken = false;
+      M4.owlT = setTimeout(() => {
+        M4.owlT = 0;
+        M4.rings.push(M4.rings.length);
+        if (!M4.broken) { M4.waited++; M4.msg = 'Em chờ giỏi! Giờ tới lượt em.'; M4.msgOk = true; }
+        else { M4.msg = 'Cú xếp xong rồi. Tới lượt em.'; M4.msgOk = true; }
+        M4.turn = 'me';
+        playStep(M4.rings.length);
+        m4turn();
+      }, 2800);
+    }
+    ACT_FN['m4tap'] = () => {
+      if (M4.turn !== 'me') {
+        M4.broken = true; M4.broke++;
+        M4.msg = 'Chưa tới lượt em đâu. Chờ Cú xếp xong một chút nhé.';
+        M4.msgOk = false;
+        sfx('soft'); speak('Chờ Cú một chút nhé.');
+        m4turn();
+        return;
+      }
+      M4.rings.push(M4.rings.length);
+      M4.msg = ''; M4.turn = 'owl';
+      playStep(M4.rings.length);
+      if (M4.rings.length >= TURN_N) { m4turn(); return; }
+      m4turn();
+    };
+    ACT_FN['m4tagain'] = () => {
+      m4stop();
+      M4.rings = []; M4.turn = 'me'; M4.waited = 0; M4.broke = 0; M4.msg = ''; M4.paid = 0;
+      sfx('tap'); m4turn();
+    };
+
+    init();
+  </script>
+</body>
+
+</html>
